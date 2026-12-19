@@ -97,6 +97,25 @@ describe("host actions (US-005, AC-006, Section 6.2)", () => {
     expect(r.hostAction).toBe("reauthenticate");
     expect(r.proposedAction).toBe("rewrite_tool");
   });
+  it("a retry of the failing call yields to the host action when the message asks a human to act first", () => {
+    // GitHub MCP Server's OAuth prompt (ground-truth github-001): retrying get_me cannot sign anyone in.
+    const text =
+      "To authorize the GitHub MCP Server, open this URL in your browser:\n\nhttps://github.com/login/oauth/authorize?client_id=Iv1.example&state=xyz\n\nAfter authorizing, retry your request.";
+    const tools: ToolDef[] = [{ name: "get_me", annotations: { readOnlyHint: true } }, { name: "list_issues", annotations: { readOnlyHint: true } }];
+    const r = run(text, "rewrite_all", tools, "get_me");
+    expect(r.proposedAction).toBe("host_action");
+    expect(r.output).toContain("[HOST_ACTION: reauthenticate]");
+    expect(r.output).not.toContain("Retry by calling");
+    expect(r.safety.join(" ")).toMatch(/cannot do the human step/);
+  });
+  it("a plain retry with no human step stays a retry, even when a host pattern matches a word", () => {
+    // Sentry's empty-attachment error (sentry-002): "download" matches a host pattern, but only a retry is asked for.
+    const text =
+      "The download returned no data even though the attachment metadata reports 20480 bytes. This usually indicates a failed or truncated download; try again.";
+    const r = run(text, "rewrite_all", [{ name: "get_event_attachment", annotations: { readOnlyHint: true } }], "get_event_attachment");
+    expect(r.proposedAction).toBe("rewrite_tool");
+    expect(r.output).toContain("Retry by calling `get_event_attachment` again");
+  });
   it("logs borderline: weak tool (0.7–0.8) + host-action pattern", () => {
     const r = run("Bad credentials. Please authorize via OAuth in your browser.", "rewrite_all");
     expect(r.selection!.confidence).toBeGreaterThanOrEqual(0.7);
