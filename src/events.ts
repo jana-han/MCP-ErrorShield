@@ -32,6 +32,8 @@ export interface DetectionEvent {
   original: string;
   deleted: string;
   rewritten: string;
+  /** tools/list snapshot file (in `<log dir>/tools/`) this error was scored against. */
+  toolsSnapshot?: string;
   hostWarning?: string;
 }
 

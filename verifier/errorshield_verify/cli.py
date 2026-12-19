@@ -41,7 +41,11 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     if args.cmd == "kappa":
-        print(json.dumps(kappa_from_files(args.a, args.b), indent=2))
+        try:
+            print(json.dumps(kappa_from_files(args.a, args.b), indent=2))
+        except ValueError as e:
+            print(f"kappa: {e}", file=sys.stderr)
+            return 2
         return 0
 
     if args.cmd == "rescore":

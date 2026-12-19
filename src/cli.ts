@@ -8,18 +8,21 @@
  *   mcp-rewriter status
  *   mcp-rewriter scan <path> [--tools tools.json] [--format md|json]
  *   mcp-rewriter transform [--config F]             (stdin JSON → stdout JSON; used by the verifier)
- *   mcp-rewriter eval-selector <ground_truth.jsonl> [--format md|json] [--config F]
+ *   mcp-rewriter export-ground-truth [--out DIR] [--name N] [--server S] [--since ISO] [--no-redact]
+ *   mcp-rewriter eval-selector <ground_truth.jsonl> [--labels adjudicated.jsonl] [--format md|json] [--config F]
  *   mcp-rewriter verify <tasks.json> [--agent mock|claude[:<model>]|cmd:<command>] [--trials N] [--effort E] [--no-fallback]
  *   mcp-rewriter funnel [--format md|json]
  *   mcp-rewriter init-config [path]
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { assertMode, loadConfig, type Config } from "./config.js";
 import { evaluate, loadGroundTruth } from "./evalSelector.js";
 import { EventLog, readEvents } from "./events.js";
+import { exportGroundTruth } from "./exportGroundTruth.js";
 import { computeFunnel } from "./funnel.js";
 import { runProxy } from "./proxy.js";
 import { renderMarkdown, summarizeAll } from "./report.js";
@@ -44,7 +47,11 @@ Commands:
   scan <path>                Rank agent-hostile error messages in a server's source.
       --tools <tools.json>   tools/list result, to suggest tool-call rewrites.
   transform                  Read {"errorText","failingTool","tools","mode"} JSON on stdin, print the result.
+  export-ground-truth        Turn observe-mode errors into unlabeled ground-truth cases for two annotators.
+      --out <dir> (default ground-truth)  --name <base> (default observed)  --server S  --since <ISO date>
+      --no-redact            Keep text as logged (default: redact likely secrets and personal data).
   eval-selector <gt.jsonl>   Tool-selection precision vs labeled ground truth (+ schema-match noise).
+      --labels <file>        Take labels from adjudicated {"id","label"} lines instead of the cases file.
   verify <tasks.json>        Three-way comparison original vs deletion vs rewrite (Python harness).
       --agent mock|claude[:<model>]|cmd:<command>  --trials N  --effort <level>  --no-fallback
   funnel                     How many observed servers you went on to enable, and when.
@@ -92,6 +99,11 @@ async function main(argv: string[]): Promise<void> {
       log: { type: "string" },
       format: { type: "string", default: "md" },
       tools: { type: "string" },
+      labels: { type: "string" },
+      out: { type: "string" },
+      name: { type: "string" },
+      since: { type: "string" },
+      "no-redact": { type: "boolean" },
       agent: { type: "string" },
       trials: { type: "string" },
       effort: { type: "string" },
@@ -131,6 +143,7 @@ async function main(argv: string[]): Promise<void> {
         command,
         args,
         log: new EventLog(values.log ?? eventsPath()),
+        snapshotDir: join(dirname(values.log ?? eventsPath()), "tools"),
         state: new StateWatcher(),
         warn: (m) => process.stderr.write(m + "\n"),
       });
@@ -193,15 +206,48 @@ async function main(argv: string[]): Promise<void> {
       out(JSON.stringify(Array.isArray(input) ? input.map(one) : one(input)));
       return;
     }
+    case "export-ground-truth": {
+      const log = values.log ?? eventsPath();
+      if (!existsSync(log)) fail(`no event log at ${log}; run servers with \`mcp-rewriter proxy --mode observe\` first`);
+      const r = exportGroundTruth(readEvents(log), {
+        outDir: values.out ?? "ground-truth",
+        name: values.name ?? "observed",
+        snapshotDir: join(dirname(log), "tools"),
+        server: values.server,
+        since: values.since,
+        redact: !values["no-redact"],
+      });
+      if (json) {
+        out(JSON.stringify(r, null, 2));
+        return;
+      }
+      out(`# Ground-truth export\n`);
+      out(`- Detections read: ${r.seen}; new distinct errors: **${r.added.length}**; already in the file: ${r.existing}`);
+      out(`- Cases: ${r.casesPath}`);
+      out(`- Label template: ${r.labelsPath}`);
+      if (r.missingTools) out(`- ⚠️ ${r.missingTools} new case(s) have no tools/list snapshot (logged before snapshots existed, or the client never listed tools). eval-selector can't score them fairly; capture the server's tools/list and set \`tools_file\` by hand.`);
+      if (r.truncated) out(`- ⚠️ ${r.truncated} case(s) were cut at 1000 characters in the log; check them against the server before labeling.`);
+      out(
+        values["no-redact"]
+          ? `- ⚠️ Not redacted: the text is exactly as logged.`
+          : `- Redacted ${r.redactions} likely secret(s) or personal detail(s). Redaction is a safety net, not a guarantee.`,
+      );
+      out(`\n**Read every case before you commit or share the file**: error text can carry ids, paths, names and tokens.`);
+      out(`\nNext: two people label alone (copy the template to annotator-a.jsonl and annotator-b.jsonl, rubric in docs/labeling-rubric.md), then`);
+      out(`\`python -m errorshield_verify kappa annotator-a.jsonl annotator-b.jsonl\` (from verifier/), adjudicate, and`);
+      out(`\`mcp-rewriter eval-selector ${r.casesPath} --labels adjudicated.jsonl\`.`);
+      return;
+    }
     case "eval-selector": {
-      const file = rest[0] ?? fail("usage: mcp-rewriter eval-selector <ground_truth.jsonl>");
-      const r = evaluate(loadGroundTruth(file), cfg);
+      const file = rest[0] ?? fail("usage: mcp-rewriter eval-selector <ground_truth.jsonl> [--labels adjudicated.jsonl]");
+      const cases = loadGroundTruth(file, values.labels);
+      const r = evaluate(cases, cfg);
       if (json) {
         out(JSON.stringify(r, null, 2));
         return;
       }
       out(`# Tool-selection evaluation: ${file}\n`);
-      out(`- Cases: ${r.cases.length}`);
+      out(`- Cases: ${r.cases.length}${cases.unlabeled ? ` (${cases.unlabeled} without a label in ${values.labels}, skipped)` : ""}`);
       out(`- **Precision: ${pct(r.precision)}** (target ≥ 90%) — correct tool references / all tool references emitted`);
       out(`- Coverage: ${pct(r.coverage)} of tool-labeled cases received a correct tool reference (the rest fell back to deletion)`);
       out(`- NO_TOOL accuracy: ${pct(r.noToolAccuracy)}`);
