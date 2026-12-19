@@ -1,0 +1,7 @@
+[
+  {"name": "query", "description": "Run a read-only query", "inputSchema": {"required": ["sql"]}, "annotations": {"readOnlyHint": true}},
+  {"name": "login", "description": "Log in with username and password to start a session", "inputSchema": {"required": ["username", "password"]}},
+  {"name": "refresh_session", "description": "Renew an expired session token without re-entering credentials", "inputSchema": {"required": []}, "annotations": {"destructiveHint": false}},
+  {"name": "set_api_key", "description": "Set or replace the API key credentials when the key is missing or invalid", "inputSchema": {"required": ["api_key"]}, "annotations": {"destructiveHint": false, "idempotentHint": true}},
+  {"name": "oauth_start", "description": "Begin an OAuth authorization flow and return a URL for the user", "inputSchema": {"required": []}}
+]

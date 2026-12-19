@@ -1,0 +1,52 @@
+# MCP-ErrorShield configuration (PRD v6, Section 6.5).
+# Deletion is the safe default. Rewriting is opt-in and must beat deletion by >= 10pp in `verify`
+# before it should become anyone's default.
+
+mode: delete_only          # observe | delete_only | rewrite_high_confidence | rewrite_all
+
+rollout:
+  per_server: true
+  per_pattern: true
+  # Static overrides. `mcp-rewriter mode …` (the state file) takes precedence over these.
+  servers: {}
+  #   github: rewrite_high_confidence
+  patterns: {}
+  #   web_page: delete_only
+  rollback_command: "mcp-rewriter mode delete_only"   # informational
+
+tool_selection:
+  weights:
+    name_match: 0.30
+    description_match: 0.25
+    error_context_match: 0.25
+    schema_match: 0.10
+    metadata_match: 0.10
+  min_confidence: 0.8       # below this → fall back to deletion (never a low-confidence rewrite)
+  high_confidence: 0.9      # rewrite_high_confidence threshold and the green badge
+  tie_margin: 0.05
+  tie_break: [error_context, name, fewer_params, list_order, delete]   # informational; fixed order in v1
+  borderline_floor: 0.7     # weak tool match band [0.7, 0.8) logged when a host-action pattern also matches
+  schema_match:
+    enabled: true
+    downweight_if_noisy: 0.05
+
+host_action_patterns:
+  - pattern: "oauth|authorize|consent|browser login|re-authenticate externally"
+    action: reauthenticate
+  - pattern: "restart the server|restart|reload|relaunch"
+    action: restart_server
+  - pattern: "environment variable|set env|export|add to PATH"
+    action: set_environment
+  - pattern: "npm install|pip install|install|download"
+    action: install_dependency
+  - pattern: "network|firewall|proxy|connectivity"
+    action: check_network
+  - pattern: "permission|admin|approve|grant access"
+    action: grant_permission
+
+# Attach {"errorshield/recovery": {...}} to result._meta when a result is modified.
+emit_meta: true
+
+host_swallowing:
+  known_hosts: []           # clientInfo.name values known to drop isError:true results
+  exit_window_ms: 2000

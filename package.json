@@ -1,0 +1,49 @@
+{
+  "name": "mcp-errorshield",
+  "version": "0.1.0",
+  "description": "MCP proxy that deletes (default) or rewrites human-oriented next steps in MCP tool errors so agents can recover.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jana-han/MCP-ErrorShield.git"
+  },
+  "homepage": "https://github.com/jana-han/MCP-ErrorShield#readme",
+  "bugs": {
+    "url": "https://github.com/jana-han/MCP-ErrorShield/issues"
+  },
+  "type": "module",
+  "bin": {
+    "mcp-rewriter": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "config",
+    "verifier/errorshield_verify",
+    "verifier/tasks",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "prepare": "npm run build",
+    "pretest": "npm run build",
+    "test": "vitest run",
+    "test:verifier": "cd verifier && python3 -m pytest -q tests",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

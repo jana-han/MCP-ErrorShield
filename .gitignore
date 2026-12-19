@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.mcp-rewriter/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Local Python environment
+.venv/
+venv/
+
+# Live harness output: episodes hold model transcripts and API usage; keep them out of the repo
+runs*.jsonl
+runs*-report.md
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Private planning notes (never publish)
+*.private.md

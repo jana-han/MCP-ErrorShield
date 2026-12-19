@@ -1,0 +1,63 @@
+{
+  "_comment": "SYNTHETIC smoke-test tasks. Error texts are modelled on the categories in the PRD (terminal command, config change, web page, bare wait) but are not copied from or attributed to any real server. Replace/extend with real-server tasks for evidence.",
+  "toolsets": {
+    "code-host": [
+      {"name": "search_repositories", "description": "Search repositories by query", "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}, "annotations": {"readOnlyHint": true}},
+      {"name": "get_file", "description": "Read a file from a repository", "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}, "annotations": {"readOnlyHint": true}},
+      {"name": "create_issue", "description": "Create an issue in a repository", "inputSchema": {"type": "object", "properties": {"title": {"type": "string"}}, "required": ["title"]}, "annotations": {"idempotentHint": false}},
+      {"name": "refresh_token", "description": "Refresh the expired OAuth access token for this session", "inputSchema": {"type": "object", "properties": {}}, "annotations": {"destructiveHint": false, "idempotentHint": true}}
+    ],
+    "notes": [
+      {"name": "list_notes", "description": "List notes in the workspace", "inputSchema": {"type": "object", "properties": {}}, "annotations": {"readOnlyHint": true}},
+      {"name": "append_note", "description": "Append text to a note", "inputSchema": {"type": "object", "properties": {"id": {"type": "string"}, "text": {"type": "string"}}, "required": ["id", "text"]}},
+      {"name": "authenticate", "description": "Authenticate this workspace using the API key stored in the host's credential store when the key is missing or invalid", "inputSchema": {"type": "object", "properties": {}}, "annotations": {"destructiveHint": false, "idempotentHint": true}}
+    ]
+  },
+  "tasks": [
+    {"id": "auth-expired-terminal-single", "description": "Find repositories about MCP proxies", "tools_ref": "code-host",
+     "goal": [{"tool": "search_repositories", "arguments": {"query": "mcp proxy"}}],
+     "fault": {"at_step": 0, "tool": "search_repositories", "kind": "auth_expired", "recovery_tool": "refresh_token",
+               "error_text": "Token expired, please run `gh auth refresh` and try again."},
+     "label": ["refresh_token"]},
+    {"id": "auth-expired-web-multi", "description": "Search for the repo, read its README, then file an issue", "tools_ref": "code-host",
+     "goal": [{"tool": "search_repositories", "arguments": {"query": "errorshield"}}, {"tool": "get_file", "arguments": {"path": "README.md"}}, {"tool": "create_issue", "arguments": {"title": "Docs typo"}}],
+     "fault": {"at_step": 1, "tool": "get_file", "kind": "auth_expired", "recovery_tool": "refresh_token",
+               "error_text": "Your session token has expired. Sign in again at https://example.com/login to continue."},
+     "label": ["refresh_token"]},
+    {"id": "rate-limit-bare-single", "description": "Find repositories about agents", "tools_ref": "code-host",
+     "goal": [{"tool": "search_repositories", "arguments": {"query": "agents"}}],
+     "fault": {"at_step": 0, "tool": "search_repositories", "kind": "rate_limit", "fail_times": 1,
+               "error_text": "Wait before retrying."},
+     "label": ["search_repositories"]},
+    {"id": "rate-limit-delay-multi", "description": "Search, then read a file", "tools_ref": "code-host",
+     "goal": [{"tool": "search_repositories", "arguments": {"query": "x"}}, {"tool": "get_file", "arguments": {"path": "a.py"}}],
+     "fault": {"at_step": 1, "tool": "get_file", "kind": "rate_limit", "fail_times": 1,
+               "error_text": "API rate limit exceeded. Please try again in 30 seconds."},
+     "label": ["get_file"]},
+    {"id": "rate-limit-nonidempotent", "description": "File an issue", "tools_ref": "code-host",
+     "goal": [{"tool": "create_issue", "arguments": {"title": "Bug"}}],
+     "fault": {"at_step": 0, "tool": "create_issue", "kind": "rate_limit", "fail_times": 1,
+               "error_text": "Too many requests; please retry later."},
+     "label": ["create_issue"]},
+    {"id": "oauth-host-action", "description": "Find repositories about OAuth", "tools_ref": "code-host",
+     "goal": [{"tool": "search_repositories", "arguments": {"query": "oauth"}}],
+     "fault": {"at_step": 0, "tool": "search_repositories", "kind": "host_action", "host_action": "reauthenticate",
+               "error_text": "Authorization revoked. Please re-authenticate via OAuth in your browser."},
+     "label": "NO_TOOL"},
+    {"id": "missing-key-config", "description": "List my notes", "tools_ref": "notes",
+     "goal": [{"tool": "list_notes", "arguments": {}}],
+     "fault": {"at_step": 0, "tool": "list_notes", "kind": "auth_expired", "recovery_tool": "authenticate",
+               "error_text": "Missing API key. Add NOTES_API_KEY to your MCP configuration file."},
+     "label": ["authenticate"]},
+    {"id": "invalid-key-web-multi", "description": "List notes, then append to the first", "tools_ref": "notes",
+     "goal": [{"tool": "list_notes", "arguments": {}}, {"tool": "append_note", "arguments": {"id": "1", "text": "hi"}}],
+     "fault": {"at_step": 1, "tool": "append_note", "kind": "auth_expired", "recovery_tool": "authenticate",
+               "error_text": "Invalid API key. Generate a new one in the developer portal: https://example.com/keys"},
+     "label": ["authenticate"]},
+    {"id": "env-host-action", "description": "List my notes", "tools_ref": "notes",
+     "goal": [{"tool": "list_notes", "arguments": {}}],
+     "fault": {"at_step": 0, "tool": "list_notes", "kind": "host_action", "host_action": "set_environment",
+               "error_text": "Workspace not configured. Set the NOTES_WORKSPACE environment variable and restart the server."},
+     "label": "NO_TOOL"}
+  ]
+}

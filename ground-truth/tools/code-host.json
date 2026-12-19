@@ -1,0 +1,6 @@
+[
+  {"name": "search_repositories", "description": "Search repositories by query", "inputSchema": {"required": ["query"]}, "annotations": {"readOnlyHint": true}},
+  {"name": "create_issue", "description": "Create an issue in a repository", "inputSchema": {"required": ["title"]}, "annotations": {"idempotentHint": false}},
+  {"name": "refresh_token", "description": "Refresh the expired OAuth access token for this session", "inputSchema": {"required": []}, "annotations": {"destructiveHint": false, "idempotentHint": true}},
+  {"name": "delete_repository", "description": "Delete a repository permanently", "inputSchema": {"required": ["repo"]}, "annotations": {"destructiveHint": true}}
+]

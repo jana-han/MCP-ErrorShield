@@ -1,0 +1,14 @@
+// SYNTHETIC seed cases for exercising `mcp-rewriter eval-selector`. Single annotator, invented servers.
+// These are NOT the AC-010 ground-truth set and must not be used to claim precision. See README.md.
+{"id": "syn-001", "server": "code-host", "error_text": "Token expired, please run `gh auth refresh` and try again.", "failing_tool": "search_repositories", "tools_file": "tools/code-host.json", "label": ["refresh_token"]}
+{"id": "syn-002", "server": "code-host", "error_text": "API rate limit exceeded. Please try again in 60 seconds.", "failing_tool": "search_repositories", "tools_file": "tools/code-host.json", "label": ["search_repositories"]}
+{"id": "syn-003", "server": "code-host", "error_text": "Wait before retrying.", "failing_tool": "create_issue", "tools_file": "tools/code-host.json", "label": ["create_issue"]}
+{"id": "syn-004", "server": "code-host", "error_text": "Bad credentials. Run `gh auth login` to re-authenticate.", "failing_tool": "search_repositories", "tools_file": "tools/code-host.json", "label": "NO_TOOL"}
+{"id": "syn-005", "server": "code-host", "error_text": "Please re-authenticate via OAuth in your browser.", "failing_tool": "search_repositories", "tools_file": "tools/code-host.json", "label": "NO_TOOL"}
+{"id": "syn-006", "server": "multi-auth", "error_text": "Session expired. Please log in again at https://example.com/login.", "failing_tool": "query", "tools_file": "tools/multi-auth.json", "label": ["refresh_session", "login"]}
+{"id": "syn-007", "server": "multi-auth", "error_text": "Invalid API key. Update the key in your MCP configuration file.", "failing_tool": "query", "tools_file": "tools/multi-auth.json", "label": ["set_api_key"]}
+{"id": "syn-008", "server": "multi-auth", "error_text": "Missing credentials. Set DB_API_KEY in your .env file.", "failing_tool": "query", "tools_file": "tools/multi-auth.json", "label": ["set_api_key"]}
+{"id": "syn-009", "server": "multi-auth", "error_text": "Consent required. Open https://example.com/oauth/consent in your browser to authorize this app.", "failing_tool": "query", "tools_file": "tools/multi-auth.json", "label": ["oauth_start"]}
+{"id": "syn-010", "server": "multi-auth", "error_text": "Too many requests (429). Retry later.", "failing_tool": "query", "tools_file": "tools/multi-auth.json", "label": ["query"]}
+{"id": "syn-011", "server": "multi-auth", "error_text": "Permission denied. Ask an administrator to grant access in the admin console.", "failing_tool": "query", "tools_file": "tools/multi-auth.json", "label": "NO_TOOL"}
+{"id": "syn-012", "server": "multi-auth", "error_text": "Server not configured. Run `npx db-mcp init` in your terminal.", "failing_tool": "query", "tools_file": "tools/multi-auth.json", "label": "NO_TOOL"}

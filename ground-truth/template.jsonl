@@ -1,0 +1,2 @@
+// One case per line. Fill `label` independently per annotator (annotator-a.jsonl / annotator-b.jsonl hold {"id","label"} only).
+{"id": "<server>-<nnn>", "server": "<server name>", "error_text": "<verbatim error text from the server>", "failing_tool": "<tool whose call failed>", "tools_file": "tools/<server>.json", "label": ["<acceptable tool>", "<another acceptable tool>"], "source": "<repo URL + file:line or captured trace id>", "replay_validated": false}
