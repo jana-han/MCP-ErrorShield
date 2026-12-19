@@ -14,7 +14,11 @@ const EXTS = new Set([".ts", ".tsx", ".js", ".mjs", ".cjs", ".py", ".go", ".rs",
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "out", "vendor", "target", "__pycache__", ".venv", "venv", "coverage", ".next"]);
 const ERROR_CONTEXT =
   /\b(?:throw|raise|reject|panic|bail!?|anyhow!?|errors?\.New|fmt\.Errorf|Error|Exception|isError|is_error|McpError|ToolError|err(?:or)?Message|error_message|fail(?:ed|ure)?|abort)\b/i;
-const STRING_RE = /(?:[rbuf]{0,2})("(?:[^"\\\n]|\\.){12,}"|'(?:[^'\\\n]|\\.){12,}'|`(?:[^`\\]|\\.){12,}`)/g;
+// Match every string literal, short ones too, so quotes pair up correctly: with a minimum length here,
+// `if (c === "auth") throw new Error("…")` would match `") throw new Error("` instead of the message.
+// Literals shorter than MIN_LITERAL are dropped after matching.
+const STRING_RE = /(?:[rbuf]{0,2})("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)/g;
+const MIN_LITERAL = 12;
 
 export interface ScanFinding {
   file: string;
@@ -79,6 +83,7 @@ export function scanPath(root: string, cfg: Config, tools: ToolDef[] = []): Scan
       const window = lines.slice(Math.max(0, i - 2), i + 1).join("\n");
       if (!ERROR_CONTEXT.test(window)) return;
       for (const m of line.matchAll(STRING_RE)) {
+        if (m[1]!.length - 2 < MIN_LITERAL) continue;
         const text = unquote(m[1]!);
         if (!/\s/.test(text)) continue;
         literals++;

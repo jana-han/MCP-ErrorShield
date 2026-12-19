@@ -18,3 +18,24 @@ jobs:
       - run: pip install pytest && npm run test:verifier
       - name: Three-way harness smoke (fails on false-rewrite harm)
         run: cd verifier && python -m errorshield_verify run tasks/sample_tasks.json --fail-on-harm
+
+  action:
+    # Runs this repository's GitHub Action against a sample server and checks its output.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: scan
+        uses: ./
+        with:
+          path: test/fixtures/scan-sample
+      - name: Expect the three sample findings
+        run: test "${{ steps.scan.outputs.findings }}" = "3"
+      - name: Expect fail-on-findings to fail
+        id: strict
+        continue-on-error: true
+        uses: ./
+        with:
+          path: test/fixtures/scan-sample
+          fail-on-findings: "true"
+      - name: Check the strict run failed
+        run: test "${{ steps.strict.outcome }}" = "failure"

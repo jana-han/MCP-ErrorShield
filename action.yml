@@ -1,0 +1,65 @@
+name: "MCP ErrorShield Scan"
+description: "Find error messages in an MCP server's source that tell an agent to do something it can't, with suggested fixes."
+author: "jana-han"
+
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  path:
+    description: "Folder or file of MCP server source to scan, relative to the repository root."
+    required: false
+    default: "."
+  tools:
+    description: "Optional tools/list JSON file. With it, suggestions can name a recovery tool instead of only deleting the step."
+    required: false
+    default: ""
+  config:
+    description: "Optional errorshield.yaml config file."
+    required: false
+    default: ""
+  fail-on-findings:
+    description: "\"true\" to fail the step when any agent-hostile message is found. Default \"false\": report only."
+    required: false
+    default: "false"
+  report-path:
+    description: "Where to write the JSON report."
+    required: false
+    default: "errorshield-scan.json"
+  node-version:
+    description: "Node.js version used to run the scanner."
+    required: false
+    default: "22"
+
+outputs:
+  findings:
+    description: "Number of agent-hostile error messages found."
+    value: ${{ steps.scan.outputs.findings }}
+  report-path:
+    description: "Path to the JSON report."
+    value: ${{ steps.scan.outputs.report-path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Install MCP ErrorShield
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --no-audit --no-fund --loglevel=error
+
+    - name: Scan for agent-hostile error messages
+      id: scan
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_TOOLS: ${{ inputs.tools }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+        INPUT_REPORT_PATH: ${{ inputs.report-path }}
+      run: node "$GITHUB_ACTION_PATH/scripts/action-scan.mjs"

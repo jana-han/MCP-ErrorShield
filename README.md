@@ -90,6 +90,19 @@ mcp-rewriter scan path/to/your-mcp-server    # ranks agent-hostile error message
 
 If you maintain an MCP server, this is the fastest way to find error text worth fixing at the source.
 
+### Run the scan in CI (GitHub Action)
+
+```yaml
+- uses: actions/checkout@v4
+- uses: jana-han/MCP-ErrorShield@main
+  with:
+    path: src                    # your server's source
+    fail-on-findings: "false"    # "true" to make it a required check
+```
+
+Each finding shows up as a warning on the exact line in the pull request, with a suggested fix in the
+job summary. Full options: [docs/github-action.md](docs/github-action.md).
+
 ## Modes
 
 | Mode | What reaches the model |

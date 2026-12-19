@@ -21,3 +21,6 @@ runs*-report.md
 
 # Private planning notes (never publish)
 *.private.md
+
+# GitHub Action scan report
+errorshield-scan.json

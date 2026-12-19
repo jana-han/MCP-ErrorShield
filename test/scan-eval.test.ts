@@ -32,6 +32,24 @@ describe("scan (US-006)", () => {
   });
 });
 
+describe("scan: string pairing", () => {
+  it("finds a message that follows a short string on the same line", () => {
+    const d = mkdtempSync(join(tmpdir(), "scan-pair-"));
+    writeFileSync(
+      join(d, "server.ts"),
+      [
+        'if (code === "auth") throw new Error("Token expired. Please run `gh auth login` and try again.");',
+        "if (code === 'rate') throw new Error('Rate limit exceeded. Please wait before retrying.');",
+      ].join("\n"),
+    );
+    const r = scanPath(d, cfg);
+    expect(r.findings.map((f) => f.text)).toEqual([
+      "Token expired. Please run `gh auth login` and try again.",
+      "Rate limit exceeded. Please wait before retrying.",
+    ]);
+  });
+});
+
 describe("eval-selector (AC-010 tooling)", () => {
   it("scores the synthetic seed set and tracks schema-match flips", () => {
     const cases = loadGroundTruth(new URL("../ground-truth/seed.synthetic.jsonl", import.meta.url).pathname);
