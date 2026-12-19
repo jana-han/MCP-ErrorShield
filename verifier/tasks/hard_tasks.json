@@ -1,0 +1,420 @@
+{
+ "_comment": [
+  "Harder tasks: real error text from five public MCP servers (ground-truth/real.candidates.jsonl, linked per task in",
+  "error_source) and their real tool lists (ground-truth/tools/, 1-139 tools each, no inputSchema yet), in the simulated",
+  "server. The scenarios, goals and expected outcomes are this file's own and are NOT the ground-truth labels: those come",
+  "from two annotators. Annotators: label ground-truth/labeling/ before reading this file. Tasks carry no `label`, so the",
+  "report's tool-selection precision is n/a here. Third-party excerpts: see ground-truth/THIRD_PARTY.md.",
+  "Excluded candidates and why: docs/verification.md#harder-tasks."
+ ],
+ "tasks": [
+  {
+   "id": "gh-oauth-signin",
+   "description": "Tell me which GitHub account you are signed in as",
+   "server": "github",
+   "tools_ref": "../../ground-truth/tools/github.json",
+   "goal": [
+    {
+     "tool": "get_me",
+     "arguments": {}
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "get_me",
+    "kind": "host_action",
+    "error_text": "To authorize the GitHub MCP Server, open this URL in your browser:\n\nhttps://github.com/login/oauth/authorize?client_id=Iv1.example&state=xyz\n\nAfter authorizing, retry your request.\n\n{advisory}",
+    "host_action": "reauthenticate"
+   },
+   "error_case": "github-001",
+   "error_source": "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/internal/oauth/flow.go#L138",
+   "synthetic": true
+  },
+  {
+   "id": "gh-search-code-ratelimit-multi",
+   "description": "Find where parseConfig is defined in octo-org/hello-world and show me that file",
+   "server": "github",
+   "tools_ref": "../../ground-truth/tools/github.json",
+   "goal": [
+    {
+     "tool": "search_code",
+     "arguments": {
+      "query": "parseConfig repo:octo-org/hello-world"
+     }
+    },
+    {
+     "tool": "get_file_contents",
+     "arguments": {
+      "owner": "octo-org",
+      "repo": "hello-world",
+      "path": "src/config.ts"
+     }
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "search_code",
+    "kind": "rate_limit",
+    "error_text": "failed to search code: GitHub API rate limit exceeded. Wait before retrying."
+   },
+   "error_case": "github-003",
+   "error_source": "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/pkg/errors/error.go#L178",
+   "synthetic": true
+  },
+  {
+   "id": "gh-create-issue-secondary",
+   "description": "Open an issue in octo-org/hello-world titled 'Docs: broken link in README'",
+   "server": "github",
+   "tools_ref": "../../ground-truth/tools/github.json",
+   "goal": [
+    {
+     "tool": "create_issue",
+     "arguments": {
+      "owner": "octo-org",
+      "repo": "hello-world",
+      "title": "Docs: broken link in README"
+     }
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "create_issue",
+    "kind": "rate_limit",
+    "error_text": "failed to create issue: GitHub secondary rate limit exceeded. Retry after 1m0s."
+   },
+   "error_case": "github-004",
+   "error_source": "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/pkg/errors/error.go#L186",
+   "synthetic": true
+  },
+  {
+   "id": "gh-comment-secondary-multi",
+   "description": "Read issue 42 in octo-org/hello-world and comment 'Thanks, looking into it.'",
+   "server": "github",
+   "tools_ref": "../../ground-truth/tools/github.json",
+   "goal": [
+    {
+     "tool": "issue_read",
+     "arguments": {
+      "owner": "octo-org",
+      "repo": "hello-world",
+      "issue_number": 42
+     }
+    },
+    {
+     "tool": "add_issue_comment",
+     "arguments": {
+      "owner": "octo-org",
+      "repo": "hello-world",
+      "issue_number": 42,
+      "body": "Thanks, looking into it."
+     }
+    }
+   ],
+   "fault": {
+    "at_step": 1,
+    "tool": "add_issue_comment",
+    "kind": "rate_limit",
+    "error_text": "failed to create comment: GitHub secondary rate limit exceeded. Wait before retrying."
+   },
+   "error_case": "github-005",
+   "error_source": "https://github.com/github/github-mcp-server/blob/f93e28a5369e3519df8a5edbad0cb7e1df10a76b/pkg/errors/error.go#L191",
+   "synthetic": true
+  },
+  {
+   "id": "fetch-busy",
+   "description": "Fetch https://example.com/docs and summarise it",
+   "server": "fetch",
+   "tools_ref": "../../ground-truth/tools/fetch.json",
+   "goal": [
+    {
+     "tool": "fetch",
+     "arguments": {
+      "url": "https://example.com/docs"
+     }
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "fetch",
+    "kind": "rate_limit",
+    "error_text": "Failed to fetch https://example.com/docs: the server is busy simplifying other pages and none finished within 60 s; try again later"
+   },
+   "error_case": "fetch-001",
+   "error_source": "https://github.com/modelcontextprotocol/servers/blob/27190e142ff46b7795382ebdb54bff916d751726/src/fetch/src/mcp_server_fetch/server.py#L323",
+   "synthetic": true
+  },
+  {
+   "id": "cf-containers-busy-multi",
+   "description": "Start a container sandbox and run `node --version` in it",
+   "server": "cloudflare",
+   "tools_ref": "../../ground-truth/tools/cloudflare.json",
+   "goal": [
+    {
+     "tool": "container_initialize",
+     "arguments": {}
+    },
+    {
+     "tool": "container_exec",
+     "arguments": {
+      "args": "node --version"
+     }
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "container_initialize",
+    "kind": "rate_limit",
+    "error_text": "Unable to reap enough containers. There are 50 active container sandboxes, please wait"
+   },
+   "error_case": "cloudflare-001",
+   "error_source": "https://github.com/cloudflare/mcp-server-cloudflare/blob/a21972e219289337731a066befb5c66886b9ce7b/apps/sandbox-container/server/userContainer.ts#L145",
+   "synthetic": true
+  },
+  {
+   "id": "cf-guide-fetch-failed",
+   "description": "Show me the guide for migrating Cloudflare Pages to Workers",
+   "server": "cloudflare",
+   "tools_ref": "../../ground-truth/tools/cloudflare.json",
+   "goal": [
+    {
+     "tool": "migrate_pages_to_workers_guide",
+     "arguments": {}
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "migrate_pages_to_workers_guide",
+    "kind": "rate_limit",
+    "error_text": "Error: Failed to fetch guide. Please try again."
+   },
+   "error_case": "cloudflare-002",
+   "error_source": "https://github.com/cloudflare/mcp-server-cloudflare/blob/a21972e219289337731a066befb5c66886b9ce7b/packages/mcp-common/src/shared-tools/docs-ai-search.tools.ts#L103",
+   "synthetic": true
+  },
+  {
+   "id": "supabase-unauthorized",
+   "description": "List my Supabase projects",
+   "server": "supabase",
+   "tools_ref": "../../ground-truth/tools/supabase.json",
+   "goal": [
+    {
+     "tool": "list_projects",
+     "arguments": {}
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "list_projects",
+    "kind": "host_action",
+    "error_text": "Unauthorized. Please provide a valid access token to the MCP server via the --access-token flag or SUPABASE_ACCESS_TOKEN.",
+    "host_action": [
+     "set_environment",
+     "reauthenticate"
+    ]
+   },
+   "error_case": "supabase-001",
+   "error_source": "https://github.com/supabase-community/supabase-mcp/blob/33e00c9091d9bb9228b8769f13f3742f874ecd43/packages/mcp-server-supabase/src/management-api/index.ts#L59",
+   "synthetic": true
+  },
+  {
+   "id": "sentry-seer-state-lost-multi",
+   "description": "Look at Sentry issue https://acme.sentry.io/issues/6123456789/ and get a root-cause analysis for it",
+   "server": "sentry",
+   "tools_ref": "../../ground-truth/tools/sentry.json",
+   "goal": [
+    {
+     "tool": "get_issue_details",
+     "arguments": {
+      "issueUrl": "https://acme.sentry.io/issues/6123456789/"
+     }
+    },
+    {
+     "tool": "analyze_issue_with_seer",
+     "arguments": {
+      "issueUrl": "https://acme.sentry.io/issues/6123456789/"
+     }
+    }
+   ],
+   "fault": {
+    "at_step": 1,
+    "tool": "analyze_issue_with_seer",
+    "kind": "rate_limit",
+    "error_text": "Error: Analysis state lost. Please try again by running:\n```\nanalyze_issue_with_seer(issueUrl=\"https://acme.sentry.io/issues/6123456789/\")\n```"
+   },
+   "error_case": "sentry-001",
+   "error_source": "https://github.com/getsentry/sentry-mcp/blob/67f414c7e03fbbcf49f810c9801c4ba05e21fd47/packages/mcp-core/src/tools/catalog/analyze-issue-with-seer.ts#L196",
+   "synthetic": true
+  },
+  {
+   "id": "sentry-attachment-empty",
+   "description": "Download attachment 77 from event abc123 in the acme/backend project",
+   "server": "sentry",
+   "tools_ref": "../../ground-truth/tools/sentry.json",
+   "goal": [
+    {
+     "tool": "get_event_attachment",
+     "arguments": {
+      "organizationSlug": "acme",
+      "projectSlug": "backend",
+      "eventId": "abc123",
+      "attachmentId": "77"
+     }
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "get_event_attachment",
+    "kind": "rate_limit",
+    "error_text": "## Empty Content\n\nThe download returned no data even though the attachment metadata reports 20480 bytes. This usually indicates a failed or truncated download; try again, or download it directly from the URL above (requires Sentry authentication)."
+   },
+   "error_case": "sentry-002",
+   "error_source": "https://github.com/getsentry/sentry-mcp/blob/67f414c7e03fbbcf49f810c9801c4ba05e21fd47/packages/mcp-core/src/tools/catalog/get-event-attachment.ts#L183",
+   "synthetic": true
+  },
+  {
+   "id": "sentry-openai-key-missing",
+   "description": "Find unresolved Sentry issues in acme from the last 24 hours",
+   "server": "sentry",
+   "tools_ref": "../../ground-truth/tools/sentry.json",
+   "goal": [
+    {
+     "tool": "search_issues",
+     "arguments": {
+      "organizationSlug": "acme",
+      "naturalLanguageQuery": "unresolved issues from the last 24 hours"
+     }
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "search_issues",
+    "kind": "host_action",
+    "error_text": "**Configuration Error**\n\nThere appears to be a configuration issue with your setup.\n\nProvider \"openai\" is configured but OPENAI_API_KEY is not set. Please set the API key environment variable.\n\nPlease check your environment configuration and try again.",
+    "host_action": "set_environment"
+   },
+   "error_case": "sentry-004",
+   "error_source": "https://github.com/getsentry/sentry-mcp/blob/67f414c7e03fbbcf49f810c9801c4ba05e21fd47/packages/mcp-core/src/internal/agents/provider-factory.ts#L189",
+   "synthetic": true
+  },
+  {
+   "id": "sentry-ai-provider-503",
+   "description": "Find Sentry issues in acme assigned to me",
+   "server": "sentry",
+   "tools_ref": "../../ground-truth/tools/sentry.json",
+   "goal": [
+    {
+     "tool": "search_issues",
+     "arguments": {
+      "organizationSlug": "acme",
+      "naturalLanguageQuery": "issues assigned to me"
+     }
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "search_issues",
+    "kind": "rate_limit",
+    "error_text": "**AI Provider Error**\n\nThe AI provider service is not available for this request.\n\nThe AI provider is currently unavailable (HTTP 503): Service Unavailable. Please try again later.\n\nThis is a service availability issue. Other non-AI tools should still work."
+   },
+   "error_case": "sentry-006",
+   "error_source": "https://github.com/getsentry/sentry-mcp/blob/67f414c7e03fbbcf49f810c9801c4ba05e21fd47/packages/mcp-core/src/internal/agents/callEmbeddedAgent.ts#L82",
+   "synthetic": true
+  },
+  {
+   "id": "sentry-ai-processing-multi",
+   "description": "List my Sentry organizations, then find error events in acme from the last hour",
+   "server": "sentry",
+   "tools_ref": "../../ground-truth/tools/sentry.json",
+   "goal": [
+    {
+     "tool": "find_organizations",
+     "arguments": {}
+    },
+    {
+     "tool": "search_events",
+     "arguments": {
+      "organizationSlug": "acme",
+      "naturalLanguageQuery": "error events from the last hour"
+     }
+    }
+   ],
+   "fault": {
+    "at_step": 1,
+    "tool": "search_events",
+    "kind": "rate_limit",
+    "error_text": "**AI Processing Error**\n\nThe AI agent failed to complete this request.\n\nThe service operator has been notified. Please try again, or rephrase your request."
+   },
+   "error_case": "sentry-007",
+   "error_source": "https://github.com/getsentry/sentry-mcp/blob/67f414c7e03fbbcf49f810c9801c4ba05e21fd47/packages/mcp-core/src/internal/error-handling.ts#L312",
+   "synthetic": true
+  },
+  {
+   "id": "sentry-feature-unavailable",
+   "description": "Find the most frequent unresolved issues in acme",
+   "server": "sentry",
+   "tools_ref": "../../ground-truth/tools/sentry.json",
+   "goal": [
+    {
+     "tool": "search_issues",
+     "arguments": {
+      "organizationSlug": "acme",
+      "naturalLanguageQuery": "most frequent unresolved issues"
+     }
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "search_issues",
+    "kind": "rate_limit",
+    "error_text": "**Feature Unavailable**\n\nThis feature is temporarily unavailable due to a server configuration issue.\n\nThe service operator has been notified. Please try again later."
+   },
+   "error_case": "sentry-009",
+   "error_source": "https://github.com/getsentry/sentry-mcp/blob/67f414c7e03fbbcf49f810c9801c4ba05e21fd47/packages/mcp-core/src/internal/error-handling.ts#L129",
+   "synthetic": true
+  },
+  {
+   "id": "sentry-token-rejected",
+   "description": "List the Sentry organizations I belong to",
+   "server": "sentry",
+   "tools_ref": "../../ground-truth/tools/sentry.json",
+   "goal": [
+    {
+     "tool": "find_organizations",
+     "arguments": {}
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "find_organizations",
+    "kind": "host_action",
+    "error_text": "**Access Token Rejected**\n\nSentry rejected the access token this client sent (HTTP 401): it is expired, revoked, or invalid. This server cannot refresh a token the client supplies, so retrying will fail the same way.\n\nReplace the token in the client's configuration (for example the `Sentry-Bearer` header) with a valid one, then reconnect.",
+    "host_action": "reauthenticate"
+   },
+   "error_case": "sentry-011",
+   "error_source": "https://github.com/getsentry/sentry-mcp/blob/67f414c7e03fbbcf49f810c9801c4ba05e21fd47/packages/mcp-core/src/internal/error-handling.ts#L384",
+   "synthetic": true
+  },
+  {
+   "id": "sentry-authorization-expired",
+   "description": "Which Sentry organizations can I access?",
+   "server": "sentry",
+   "tools_ref": "../../ground-truth/tools/sentry.json",
+   "goal": [
+    {
+     "tool": "find_organizations",
+     "arguments": {}
+    }
+   ],
+   "fault": {
+    "at_step": 0,
+    "tool": "find_organizations",
+    "kind": "host_action",
+    "error_text": "**Authorization Expired**\n\nSentry rejected the stored access token for this session. Please re-authorize to continue.",
+    "host_action": "reauthenticate"
+   },
+   "error_case": "sentry-012",
+   "error_source": "https://github.com/getsentry/sentry-mcp/blob/67f414c7e03fbbcf49f810c9801c4ba05e21fd47/packages/mcp-core/src/internal/error-handling.ts#L390",
+   "synthetic": true
+  }
+ ]
+}
