@@ -57,9 +57,9 @@ Things to know before reading a result:
   with a long explicit wait were left out (below): retrying them at once would fail on the real
   server, and the simulator would reward it.
 - **Some tasks are expected to differ between variants, in either direction.** In
-  `gh-oauth-signin` the rewrite currently says "Retry by calling `get_me` again" and drops "open this
-  URL in your browser", with no `[HOST_ACTION]`: a retry cannot fix a sign-in, so this task can show
-  false-rewrite harm. Three tasks have no human-oriented step at all (`fetch-busy`,
+  `gh-oauth-signin` the rewrite used to say "Retry by calling `get_me` again" with no
+  `[HOST_ACTION]`, although a retry cannot sign anyone in; it now ends in
+  `[HOST_ACTION: reauthenticate]` (see docs/spec-interpretations.md §6.2). The task checks that. Three tasks have no human-oriented step at all (`fetch-busy`,
   `sentry-token-rejected`, `sentry-authorization-expired`): all three variants see the same text
   there, so they are controls.
 - Run both `--no-plan` and the default. Without the plan the agent must also pick the goal tools out
