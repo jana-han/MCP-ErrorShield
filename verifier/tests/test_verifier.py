@@ -30,6 +30,19 @@ class KappaTest(unittest.TestCase):
         # po = 0.8, pe = 0.5 → kappa = 0.6
         self.assertAlmostEqual(cohens_kappa(a, b), 0.6)
 
+    def test_files_skip_comments_and_unlabeled_cases(self):
+        import tempfile
+
+        from errorshield_verify.kappa import kappa_from_files
+
+        d = Path(tempfile.mkdtemp())
+        head = "// copied from observed.labels-template.jsonl\n"
+        (d / "a.jsonl").write_text(head + '{"id": "s-001", "label": ["t"]}\n{"id": "s-002", "label": null}\n{"id": "s-003", "label": "NO_TOOL"}\n')
+        (d / "b.jsonl").write_text(head + '{"id": "s-001", "label": ["t"]}\n{"id": "s-002", "label": "NO_TOOL"}\n{"id": "s-003", "label": "NO_TOOL"}\n')
+        r = kappa_from_files(d / "a.jsonl", d / "b.jsonl")
+        # s-002 is not labeled by annotator a: skipped, never read as NO_TOOL agreement
+        self.assertEqual((r["cases"], r["unlabeled"], r["kappa"]), (2, 1, 1.0))
+
 
 @unittest.skipUnless((ROOT / "dist" / "cli.js").exists(), "run `npm run build` first")
 class HarnessTest(unittest.TestCase):

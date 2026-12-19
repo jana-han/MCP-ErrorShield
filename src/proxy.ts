@@ -15,6 +15,7 @@ import type { Config } from "./config.js";
 import { EventLog, SWALLOW_WARNING, truncate } from "./events.js";
 import { transform } from "./rewriter.js";
 import { StateWatcher, resolveMode } from "./state.js";
+import { snapshotName, writeSnapshot } from "./toolsSnapshot.js";
 import type { Mode, ToolDef } from "./types.js";
 
 type Id = string | number;
@@ -33,6 +34,8 @@ export interface ShieldCoreOptions {
   state?: StateWatcher;
   /** Optional stderr diagnostics sink. */
   warn?: (msg: string) => void;
+  /** Directory for tools/list snapshots that detection events refer to (see toolsSnapshot.ts). */
+  snapshotDir?: string;
   now?: () => number;
 }
 
@@ -43,6 +46,8 @@ export interface ShieldCoreOptions {
 export class ShieldCore {
   readonly pending = new Map<Id, Pending>();
   tools: ToolDef[] = [];
+  /** Snapshot file of the current complete tools/list, if snapshots are on. */
+  toolsSnapshot?: string;
   client?: { name?: string; version?: string };
   private lastErrorAt: number | null = null;
   private swallowWarned = false;
@@ -97,6 +102,10 @@ export class ShieldCore {
       if (p.method === "tools/list") {
         const tools = (m.result.tools as ToolDef[] | undefined) ?? [];
         this.tools = p.cursor ? [...this.tools, ...tools] : tools;
+        if (this.opts.snapshotDir && !m.result.nextCursor) {
+          this.toolsSnapshot = snapshotName(this.opts.server, this.tools);
+          writeSnapshot(this.opts.snapshotDir, this.toolsSnapshot, this.tools, (e) => this.warn(`[errorshield] could not save tools snapshot: ${e.message}`));
+        }
         return msg;
       }
       if (p.method === "tools/call" && m.result.isError === true) return this.handleToolError(msg, m.result, p.tool ?? "");
@@ -144,6 +153,7 @@ export class ShieldCore {
         original: truncate(r.original),
         deleted: truncate(r.deleted),
         rewritten: truncate(r.rewritten),
+        ...(this.toolsSnapshot ? { toolsSnapshot: this.toolsSnapshot } : {}),
         ...(this.swallowWarned ? { hostWarning: SWALLOW_WARNING } : {}),
       });
       if (r.borderline) {

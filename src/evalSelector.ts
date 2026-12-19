@@ -58,14 +58,38 @@ export interface EvalResult {
   };
 }
 
-export function loadGroundTruth(path: string): GroundTruthCase[] {
-  const base = dirname(path);
+function readJsonl<T>(path: string): Array<{ value: T; line: number }> {
   return readFileSync(path, "utf8")
     .split("\n")
-    .filter((l) => l.trim() && !l.trim().startsWith("//"))
-    .map((l, i) => {
-      const c = JSON.parse(l) as GroundTruthCase;
-      if (!c.id || !c.error_text || !c.label) throw new Error(`${path}:${i + 1}: case needs id, error_text and label`);
+    .map((l, i) => ({ l: l.trim(), line: i + 1 }))
+    .filter(({ l }) => l && !l.startsWith("//"))
+    .map(({ l, line }) => ({ value: JSON.parse(l) as T, line }));
+}
+
+/**
+ * Load cases. With `labelsPath` (adjudicated `{"id","label"}` lines, e.g. after two annotators agreed),
+ * labels come from that file instead, so exported cases stay exactly as exported. Cases without a label
+ * there are skipped and counted in `unlabeled`.
+ */
+export function loadGroundTruth(path: string, labelsPath?: string): GroundTruthCase[] & { unlabeled?: number } {
+  const base = dirname(path);
+  const labels = labelsPath
+    ? new Map(readJsonl<{ id: string; label: GroundTruthCase["label"] | null }>(labelsPath).map(({ value }) => [value.id, value.label]))
+    : undefined;
+  let unlabeled = 0;
+  const cases = readJsonl<GroundTruthCase>(path)
+    .filter(({ value }) => {
+      if (!labels) return true;
+      const l = labels.get(value.id);
+      if (l === undefined || l === null) {
+        unlabeled++;
+        return false;
+      }
+      value.label = l;
+      return true;
+    })
+    .map(({ value: c, line }) => {
+      if (!c.id || !c.error_text || !c.label) throw new Error(`${path}:${line}: case needs id, error_text and label`);
       if (!c.tools && c.tools_file) c.tools = JSON.parse(readFileSync(resolve(base, c.tools_file), "utf8")) as ToolDef[];
       const t = c.tools as unknown;
       if (t && !Array.isArray(t) && typeof t === "object" && Array.isArray((t as { tools?: unknown }).tools)) {
@@ -73,6 +97,7 @@ export function loadGroundTruth(path: string): GroundTruthCase[] {
       }
       return c;
     });
+  return Object.assign(cases, labels ? { unlabeled } : {});
 }
 
 function classify(c: GroundTruthCase, cfg: Config): { outcome: Outcome; selected: string | null; action: string; confidence: number; schema: number | null; borderline: boolean } {
