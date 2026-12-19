@@ -2,3 +2,6 @@ MCP-ErrorShield
 Copyright 2026 jana-han and the MCP-ErrorShield contributors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The ground-truth/ directory contains excerpts from third-party MCP servers, used as test data under
+their own licenses (MIT, Apache-2.0 and FSL-1.1-Apache-2.0). See ground-truth/THIRD_PARTY.md.

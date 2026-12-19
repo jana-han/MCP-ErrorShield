@@ -18,6 +18,8 @@ real MCP servers**, labeled under [`docs/labeling-rubric.md`](../docs/labeling-r
 
 Read from each server's source at the commit below. Nothing was installed or run.
 
+The excerpts stay under each project's own license, not this repository's: see [`THIRD_PARTY.md`](THIRD_PARTY.md).
+
 | Server | Commit | License | Cases | Tools |
 |---|---|---|---|---|
 | [github/github-mcp-server](https://github.com/github/github-mcp-server) | `f93e28a` | MIT | 9 | 139 |
