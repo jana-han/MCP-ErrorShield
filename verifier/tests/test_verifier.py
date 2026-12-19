@@ -30,6 +30,31 @@ class KappaTest(unittest.TestCase):
         # po = 0.8, pe = 0.5 → kappa = 0.6
         self.assertAlmostEqual(cohens_kappa(a, b), 0.6)
 
+    def write(self, name, text):
+        import tempfile
+
+        d = Path(tempfile.mkdtemp())
+        (d / name).write_text(text)
+        return d / name
+
+    def test_unlabeled_cases_are_skipped_not_counted_as_agreement(self):
+        from errorshield_verify.kappa import kappa_from_files
+
+        head = "// annotator sheet\n"
+        a = self.write("a.jsonl", head + '{"id": "s-001", "label": ["t"]}\n{"id": "s-002", "label": null}\n{"id": "s-003", "label": "NO_TOOL"}\n{"id": "s-004", "label": null}\n')
+        b = self.write("b.jsonl", head + '{"id": "s-001", "label": ["t"]}\n{"id": "s-002", "label": "NO_TOOL"}\n{"id": "s-003", "label": ["t"]}\n{"id": "s-004", "label": null}\n')
+        r = kappa_from_files(a, b)
+        # s-002 and s-004 are not labeled by both: skipped, never read as NO_TOOL agreement
+        self.assertEqual((r["cases"], r["unlabeled"], r["disagreements"]), (2, 2, ["s-003"]))
+        self.assertLess(r["kappa"], 0.8)
+
+    def test_blank_sheets_report_no_kappa(self):
+        from errorshield_verify.kappa import kappa_from_files
+
+        blank = '{"id": "s-001", "label": null}\n{"id": "s-002", "label": null}\n'
+        r = kappa_from_files(self.write("a.jsonl", blank), self.write("b.jsonl", blank))
+        self.assertEqual((r["cases"], r["unlabeled"], r["kappa"], r["meets_target"]), (0, 2, None, False))
+
 
 @unittest.skipUnless((ROOT / "dist" / "cli.js").exists(), "run `npm run build` first")
 class HarnessTest(unittest.TestCase):
