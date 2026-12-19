@@ -1,0 +1,1064 @@
+[
+ {
+  "name": "actions_get",
+  "description": "Get details about specific GitHub Actions resources.\nUse this tool to get details about individual workflows, workflow runs, jobs, and artifacts by their unique IDs.\n",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/actions.go"
+ },
+ {
+  "name": "actions_list",
+  "description": "Tools for listing GitHub Actions resources.\nUse this tool to list workflows in a repository, or list workflow runs, jobs, and artifacts for a specific workflow or workflow run.\n",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/actions.go"
+ },
+ {
+  "name": "actions_run_trigger",
+  "description": "Trigger GitHub Actions workflow operations, including running, re-running, cancelling workflow runs, and deleting workflow run logs.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/actions.go"
+ },
+ {
+  "name": "add_comment_to_pending_review",
+  "description": "Add review comment to the requester's latest pending pull request review. A pending review needs to already exist to call this (check with the user if not sure).",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests.go"
+ },
+ {
+  "name": "add_issue_comment",
+  "description": "Add a comment and/or reaction to a specific issue or issue comment in a GitHub repository. Use this tool with pull requests as well (in this case pass pull request number as issue_number), but only if user is not asking specifically to add or react to review comments. At least one of body or reaction is required.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues.go"
+ },
+ {
+  "name": "add_issue_comment_reaction",
+  "description": "Add a reaction to an issue or pull request comment.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "add_issue_reaction",
+  "description": "Add a reaction to an issue or pull request.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "add_pull_request_review_comment",
+  "description": "Add a review comment to the current user's pending pull request review.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests_granular.go"
+ },
+ {
+  "name": "add_pull_request_review_comment_reaction",
+  "description": "Add a reaction to a pull request review comment.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests_granular.go"
+ },
+ {
+  "name": "add_reply_to_pull_request_comment",
+  "description": "Add a reply and/or reaction to an existing pull request comment. This can create a new comment linked as a reply to the specified comment, add an emoji reaction to the specified comment, or do both. At least one of body or reaction is required.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests.go"
+ },
+ {
+  "name": "add_sub_issue",
+  "description": "Add a sub-issue to a parent issue.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "assign_copilot_to_issue",
+  "description": "Repository owner",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/copilot.go"
+ },
+ {
+  "name": "assign_copilot_to_issue_with_intent",
+  "description": "Repository owner",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/copilot.go"
+ },
+ {
+  "name": "assignees",
+  "description": "Comma-separated list of assignees (optional)",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/workflow_prompts.go"
+ },
+ {
+  "name": "create_branch",
+  "description": "Create a new branch in a GitHub repository",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "create_gist",
+  "description": "Create a new gist",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/gists.go"
+ },
+ {
+  "name": "create_issue",
+  "description": "Create a new issue in a GitHub repository with a title and optional body.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "create_or_update_file",
+  "description": "Create or update a single file in a GitHub repository. \nIf updating, you should provide the SHA of the file you want to update. Use this tool to create or update a file in a GitHub repository remotely; do not use it for local file operations.\n\nTo obtain the current blob SHA before updating, call the get_file_contents tool with the same owner, repo, and path, and set its ref parameter to this tool's branch value. The first text result reports the blob SHA for the requested path.\n\nSHA MUST be provided for existing file updates.\n",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "create_pull_request",
+  "description": "Create a new pull request in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests.go"
+ },
+ {
+  "name": "create_pull_request_review",
+  "description": "Create a review on a pull request. If event is provided, the review is submitted immediately; otherwise a pending review is created.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests_granular.go"
+ },
+ {
+  "name": "create_repository",
+  "description": "Create a new GitHub repository in your account or specified organization",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "create_repository_ruleset",
+  "description": "Create a new ruleset at the repository, organization, or enterprise level",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/rulesets.go"
+ },
+ {
+  "name": "custom_properties_read",
+  "description": "Read custom properties at the repository, organization, or enterprise level. At the repository level this returns the property values assigned to a repository; at the organization and enterprise levels it returns the property definitions (schema). Select the level with the 'level' parameter.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/custom_properties.go"
+ },
+ {
+  "name": "custom_properties_write",
+  "description": "Create or update custom properties at the repository, organization, or enterprise level. At the repository level this sets the property values on a repository (the properties must already be defined for the organization). Organization and enterprise definition writes preserve omitted writable fields by reading current definitions immediately before updating; concurrent definition updates remain last-write-wins. Select the level with the 'level' parameter.",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/custom_properties.go"
+ },
+ {
+  "name": "delete_file",
+  "description": "Delete a file from a GitHub repository",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "delete_pending_pull_request_review",
+  "description": "Delete a pending pull request review.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests_granular.go"
+ },
+ {
+  "name": "description",
+  "description": "Issue description",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/workflow_prompts.go"
+ },
+ {
+  "name": "discussion_comment_write",
+  "description": "Write operations for discussion comments.\nSupports adding top-level comments, replying to existing comments, updating comment content, deleting comments, and marking or unmarking comments as the answer.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/discussions.go"
+ },
+ {
+  "name": "dismiss_notification",
+  "description": "Dismiss a notification by marking it as read or done",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/notifications.go"
+ },
+ {
+  "name": "enable_pull_request_auto_merge",
+  "description": "Enable auto-merge for a pull request that cannot be merged immediately because merge requirements are pending. GitHub merges it once those requirements are met. Returns an error if auto-merge is not enabled for the repository.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pull_request_auto_merge.go"
+ },
+ {
+  "name": "find_duplicate",
+  "description": "Find likely duplicate issues for an existing issue in a GitHub repository. This is a read-only search scoped to the source issue's repository: it returns ranked candidate issues with a similarity score and confidence, and does not close, link, comment on, or otherwise modify any issue.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/find_duplicate.go"
+ },
+ {
+  "name": "fork_repository",
+  "description": "Fork a GitHub repository to your account or specified organization",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "get_code_quality_finding",
+  "description": "Get details of a specific code quality finding in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/code_quality.go"
+ },
+ {
+  "name": "get_code_scanning_alert",
+  "description": "Get details of a specific code scanning alert in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/code_scanning.go"
+ },
+ {
+  "name": "get_commit",
+  "description": "Get details for a commit from a GitHub repository",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "get_dependabot_alert",
+  "description": "Get details of a specific dependabot alert in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/dependabot.go"
+ },
+ {
+  "name": "get_discussion",
+  "description": "Get a specific discussion by ID",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/discussions.go"
+ },
+ {
+  "name": "get_discussion_comments",
+  "description": "Get comments from a discussion",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/discussions.go"
+ },
+ {
+  "name": "get_file_blame",
+  "description": "Get git blame information for a file, showing the commit that last modified each line. ",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "get_file_contents",
+  "description": "Get the contents of a file or directory from a GitHub repository",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "get_gist",
+  "description": "Get gist content of a particular gist, by gist ID",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/gists.go"
+ },
+ {
+  "name": "get_global_security_advisory",
+  "description": "Get a global security advisory",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/security_advisories.go"
+ },
+ {
+  "name": "get_job_logs",
+  "description": "Get logs for GitHub Actions workflow jobs.\nUse this tool to retrieve logs for a specific job or all failed jobs in a workflow run.\nFor single job logs, provide job_id. For all failed jobs in a run, provide run_id with failed_only=true.\n",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/actions.go"
+ },
+ {
+  "name": "get_label",
+  "description": "Get a specific label from a repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/labels.go"
+ },
+ {
+  "name": "get_latest_release",
+  "description": "Get the latest release in a GitHub repository",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "get_me",
+  "description": "Get details of the authenticated GitHub user. Use this when a request is about the user's own profile for GitHub. Or when information is missing to build other tool calls.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/context_tools.go"
+ },
+ {
+  "name": "get_me_ui",
+  "description": "MCP App UI for the get_me tool",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/ui_resources.go"
+ },
+ {
+  "name": "get_notification_details",
+  "description": "Get detailed information for a specific GitHub notification, always call this tool when the user asks for details about a specific notification, if you don't know the ID list notifications first.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/notifications.go"
+ },
+ {
+  "name": "get_release_by_tag",
+  "description": "Get a specific release by its tag name in a GitHub repository",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "get_repository_tree",
+  "description": "Get the tree structure (files and directories) of a GitHub repository at a specific ref or SHA",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/git.go"
+ },
+ {
+  "name": "get_secret_scanning_alert",
+  "description": "Get details of a specific secret scanning alert in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/secret_scanning.go"
+ },
+ {
+  "name": "get_tag",
+  "description": "Get details about a specific git tag in a GitHub repository",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "get_team_members",
+  "description": "Get member usernames of a specific team in an organization. Limited to organizations accessible with current credentials",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/context_tools.go"
+ },
+ {
+  "name": "get_teams",
+  "description": "Get details of the teams the user is a member of. Limited to organizations accessible with current credentials",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/context_tools.go"
+ },
+ {
+  "name": "issue_dependency_read",
+  "description": "Read an issue's dependency relationships in a GitHub repository: the issues that block it (blocked_by) or the issues it blocks (blocking).",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/issue_dependencies.go"
+ },
+ {
+  "name": "issue_dependency_write",
+  "description": "Add or remove an issue dependency relationship in a GitHub repository. ",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issue_dependencies.go"
+ },
+ {
+  "name": "issue_read",
+  "description": "Get information about a specific issue in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/issues.go"
+ },
+ {
+  "name": "issue_to_fix_workflow",
+  "description": "Create an issue for a problem and then generate a pull request to fix it",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/workflow_prompts.go"
+ },
+ {
+  "name": "issue_write",
+  "description": "Create a new or update an existing issue in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues.go"
+ },
+ {
+  "name": "issue_write_ui",
+  "description": "MCP App UI for creating and updating GitHub issues",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/ui_resources.go"
+ },
+ {
+  "name": "label_write",
+  "description": "Perform write operations on repository labels. To set labels on issues, use the 'update_issue' tool.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/labels.go"
+ },
+ {
+  "name": "labels",
+  "description": "Comma-separated list of labels to apply (optional)",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/workflow_prompts.go"
+ },
+ {
+  "name": "list_branches",
+  "description": "List branches in a GitHub repository",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "list_code_quality_findings",
+  "description": "List code quality findings in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/code_quality.go"
+ },
+ {
+  "name": "list_code_scanning_alerts",
+  "description": "List code scanning alerts in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/code_scanning.go"
+ },
+ {
+  "name": "list_commits",
+  "description": "Get list of commits of a branch in a GitHub repository. Returns at least 30 results per page by default, but can return more if specified using the perPage parameter (up to 100).",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "list_dependabot_alerts",
+  "description": "List dependabot alerts in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/dependabot.go"
+ },
+ {
+  "name": "list_discussion_categories",
+  "description": "List discussion categories with their id and name, for a repository or organisation.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/discussions.go"
+ },
+ {
+  "name": "list_discussions",
+  "description": "List discussions for a repository or organisation.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/discussions.go"
+ },
+ {
+  "name": "list_gists",
+  "description": "List gists for a user",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/gists.go"
+ },
+ {
+  "name": "list_global_security_advisories",
+  "description": "List global security advisories from GitHub.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/security_advisories.go"
+ },
+ {
+  "name": "list_issue_fields",
+  "description": "List issue fields for a repository or organization. Returns field definitions including name, type (text, number, date, single_select), and for single_select fields the list of valid option names. When repo is omitted, returns org-level fields directly.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/issue_fields.go"
+ },
+ {
+  "name": "list_issue_types",
+  "description": "List supported issue types for a repository or its owner organization. When repo is omitted, returns org-level issue types directly.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/issues.go"
+ },
+ {
+  "name": "list_issues",
+  "description": "List issues in a GitHub repository. For pagination, use the 'endCursor' from the previous response's 'pageInfo' in the 'after' parameter.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/issues.go"
+ },
+ {
+  "name": "list_label",
+  "description": "List labels from a repository, ordered by issue count (descending) so the most-used labels are returned first. For pagination, use the 'endCursor' from the previous response's 'pageInfo' in the 'after' parameter.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/labels.go"
+ },
+ {
+  "name": "list_notifications",
+  "description": "Lists all GitHub notifications for the authenticated user, including unread notifications, mentions, review requests, assignments, and updates on issues or pull requests. Use this tool whenever the user asks what to work on next, requests a summary of their GitHub activity, wants to see pending reviews, or needs to check for new updates or tasks. This tool is the primary way to discover actionable items, reminders, and outstanding work on GitHub. Always call this tool when asked what to work on next, what is pending, or what needs attention in GitHub.",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/notifications.go"
+ },
+ {
+  "name": "list_org_repository_security_advisories",
+  "description": "List repository security advisories for a GitHub organization.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/security_advisories.go"
+ },
+ {
+  "name": "list_pull_requests",
+  "description": "List pull requests in a GitHub repository. If the user specifies an author, then DO NOT use this tool and use the search_pull_requests tool instead.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests.go"
+ },
+ {
+  "name": "list_releases",
+  "description": "List releases in a GitHub repository",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "list_repository_collaborators",
+  "description": "List collaborators of a GitHub repository. Results are paginated; the response includes `nextPage`, `prevPage`, `firstPage`, and `lastPage` fields. To get the next page, use the `nextPage` value as the `page` parameter.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "list_repository_security_advisories",
+  "description": "List repository security advisories for a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/security_advisories.go"
+ },
+ {
+  "name": "list_secret_scanning_alerts",
+  "description": "List secret scanning alerts in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/secret_scanning.go"
+ },
+ {
+  "name": "list_starred_repositories",
+  "description": "List starred repositories",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "list_tags",
+  "description": "List git tags in a GitHub repository",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "manage_notification_subscription",
+  "description": "Manage a notification subscription: ignore, watch, or delete a notification thread subscription.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/notifications.go"
+ },
+ {
+  "name": "manage_repository_notification_subscription",
+  "description": "Manage a repository notification subscription: ignore, watch, or delete repository notifications subscription for the provided repository.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/notifications.go"
+ },
+ {
+  "name": "mark_all_notifications_read",
+  "description": "Mark all notifications as read",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/notifications.go"
+ },
+ {
+  "name": "merge_pull_request",
+  "description": "Merge a pull request in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests.go"
+ },
+ {
+  "name": "owner",
+  "description": "Repository owner",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/workflow_prompts.go"
+ },
+ {
+  "name": "pr_edit_ui",
+  "description": "MCP App UI for editing GitHub pull requests",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/ui_resources.go"
+ },
+ {
+  "name": "pr_write_ui",
+  "description": "MCP App UI for creating GitHub pull requests",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/ui_resources.go"
+ },
+ {
+  "name": "projects_get",
+  "description": "Get details about specific GitHub Projects resources.\nUse this tool to get details about individual projects, project fields, project items, and project views by their unique IDs.\n",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/projects.go"
+ },
+ {
+  "name": "projects_list",
+  "description": "Tools for listing GitHub Projects resources.\nUse this tool to list projects for a user or organization, or list project fields, items, views, and status updates for a specific project.\n",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/projects.go"
+ },
+ {
+  "name": "projects_write",
+  "description": "Create and manage GitHub Projects: create projects, add/update/delete items, bulk-update many items at once, manage views, create status updates, and add iteration fields.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/projects.go"
+ },
+ {
+  "name": "pull_request_read",
+  "description": "Get information on a specific pull request in GitHub repository.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests.go"
+ },
+ {
+  "name": "pull_request_review_write",
+  "description": "Create and/or submit, delete review of a pull request.\n\nAvailable methods:\n- create: Create a new review of a pull request. If \"event\" parameter is provided, the review is submitted. If \"event\" is omitted, a pending review is created.\n- submit_pending: Submit an existing pending review of a pull request. This requires that a pending review exists for the current user on the specified pull request. The \"body\" and \"event\" parameters are used when submitting the review.\n- delete_pending: Delete an existing pending review of a pull request. This requires that a pending review exists for the current user on the specified pull request.\n- resolve_thread: Resolve a review thread. Requires only \"threadId\" parameter with the thread's node ID (e.g., PRRT_kwDOxxx). The owner, repo, and pullNumber parameters are not used for this method. Resolving an already-resolved thread is a no-op.\n- unresolve_thread: Unresolve a previously resolved review thread. Requires only \"threadId\" parameter. The owner, repo, and pullNumber parameters are not used for this method. Unresolving an already-unresolved thread is a no-op.\n",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/pullrequests.go"
+ },
+ {
+  "name": "push_files",
+  "description": "Push multiple files to a GitHub repository in a single commit",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "remove_issue_comment_reaction",
+  "description": "Remove a reaction from an issue or pull request comment.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "remove_issue_reaction",
+  "description": "Remove a reaction from an issue or pull request.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "remove_pull_request_review_comment_reaction",
+  "description": "Remove a reaction from a pull request review comment.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests_granular.go"
+ },
+ {
+  "name": "remove_sub_issue",
+  "description": "Remove a sub-issue from a parent issue.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "repo",
+  "description": "The repository to assign tasks in (owner/repo).",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/copilot.go"
+ },
+ {
+  "name": "repository_content",
+  "description": "Repository Content",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/repository_resource.go"
+ },
+ {
+  "name": "repository_content_branch",
+  "description": "Repository Content for specific branch",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/repository_resource.go"
+ },
+ {
+  "name": "repository_content_commit",
+  "description": "Repository Content for specific commit",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/repository_resource.go"
+ },
+ {
+  "name": "repository_content_pr",
+  "description": "Repository Content for specific pull request",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/repository_resource.go"
+ },
+ {
+  "name": "repository_content_tag",
+  "description": "Repository Content for specific tag",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/repository_resource.go"
+ },
+ {
+  "name": "repository_ruleset_read",
+  "description": "Read rulesets at the repository, organization, or enterprise level, and rule suites at the repository or organization level. Select the level with the 'level' parameter and the operation with the 'method' parameter.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/rulesets.go"
+ },
+ {
+  "name": "reprioritize_sub_issue",
+  "description": "Reprioritize (reorder) a sub-issue relative to other sub-issues.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "request_copilot_review",
+  "description": "Request a GitHub Copilot code review for a pull request. Use this for automated feedback on pull requests, usually before requesting a human reviewer.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/copilot.go"
+ },
+ {
+  "name": "request_pull_request_reviewers",
+  "description": "Request reviewers for a pull request.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests_granular.go"
+ },
+ {
+  "name": "resolve_review_thread",
+  "description": "Resolve a review thread on a pull request. Resolving an already-resolved thread is a no-op.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests_granular.go"
+ },
+ {
+  "name": "search_code",
+  "description": "Fast and precise code search across ALL GitHub repositories using GitHub's native search engine. Best for finding exact symbols, functions, classes, or specific code patterns.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/search.go"
+ },
+ {
+  "name": "search_commits",
+  "description": "Search for commits across GitHub repositories using GitHub's commit search syntax. Useful for finding specific changes, authors, or messages across one or many repositories. Searches the default branch only.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/search.go"
+ },
+ {
+  "name": "search_orgs",
+  "description": "Find GitHub organizations by name, location, or other organization metadata. Ideal for discovering companies, open source foundations, or teams.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/search.go"
+ },
+ {
+  "name": "search_pull_requests",
+  "description": "Search for pull requests in GitHub repositories using issues search syntax already scoped to is:pr",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests.go"
+ },
+ {
+  "name": "search_repositories",
+  "description": "Find GitHub repositories by name, description, readme, topics, or other metadata. Perfect for discovering projects, finding examples, or locating specific repositories across GitHub.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/search.go"
+ },
+ {
+  "name": "search_users",
+  "description": "Find GitHub users by username, real name, or other profile information. Useful for locating developers, contributors, or team members.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/search.go"
+ },
+ {
+  "name": "set_issue_fields",
+  "description": "Set issue field values for an issue. Fields are organization-level custom fields (text, number, date, or single select). Use this to create or update field values on an issue.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "star_repository",
+  "description": "Star a GitHub repository",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "sub_issue_write",
+  "description": "Add a sub-issue to a parent issue in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues.go"
+ },
+ {
+  "name": "submit_pending_pull_request_review",
+  "description": "Submit a pending pull request review.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests_granular.go"
+ },
+ {
+  "name": "title",
+  "description": "Issue title",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/workflow_prompts.go"
+ },
+ {
+  "name": "ui_get",
+  "description": "Fetch UI data for MCP Apps (labels, assignees, milestones, issue types, branches, issue fields, reviewers).",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "github-mcp-server/pkg/github/ui_tools.go"
+ },
+ {
+  "name": "unresolve_review_thread",
+  "description": "Unresolve a previously resolved review thread on a pull request. Unresolving an already-unresolved thread is a no-op.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests_granular.go"
+ },
+ {
+  "name": "unstar_repository",
+  "description": "Unstar a GitHub repository",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/repositories.go"
+ },
+ {
+  "name": "update_code_scanning_alert",
+  "description": "Reopen, dismiss, or replace assignees on a code scanning alert. Requires state or assignees. ",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/update_code_scanning_alert.go"
+ },
+ {
+  "name": "update_dependabot_alert",
+  "description": "Update a Dependabot alert's state or assignees. Provide state or assignees; dismissal requires dismissed_reason. ",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/update_dependabot_alert.go"
+ },
+ {
+  "name": "update_gist",
+  "description": "Update an existing gist",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/gists.go"
+ },
+ {
+  "name": "update_issue_assignees",
+  "description": "Update the assignees of an existing issue. This replaces the current assignees with the provided list. When setting values, include a confidence level (LOW, MEDIUM, or HIGH) reflecting how certain you are about the choice.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "update_issue_comment",
+  "description": "Update the body of an existing issue or pull request conversation comment. This tool cannot update pull request review comments.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues.go"
+ },
+ {
+  "name": "update_issue_labels",
+  "description": "Update the labels of an existing issue. This replaces the current labels with the provided list. When setting values, include a confidence level (LOW, MEDIUM, or HIGH) reflecting how certain you are about the choice.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "update_issue_state",
+  "description": "Update the state of an existing issue (open or closed), with an optional state reason. When closing, include a confidence level (LOW, MEDIUM, or HIGH) reflecting how certain you are about the decision. Use is_suggestion to propose the change without applying it directly.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "update_issue_status",
+  "description": "Set an issue's planning status (not a GitHub Projects Status field). ",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/issue_status.go"
+ },
+ {
+  "name": "update_issue_type",
+  "description": "Set or remove the type of an existing issue. Pass null to remove the current type. When setting a value, include a confidence level (LOW, MEDIUM, or HIGH) reflecting how certain you are about the choice.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/issues_granular.go"
+ },
+ {
+  "name": "update_pull_request",
+  "description": "Update an existing pull request in a GitHub repository.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests.go"
+ },
+ {
+  "name": "update_pull_request_branch",
+  "description": "Update the branch of a pull request with the latest changes from the base branch.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests.go"
+ },
+ {
+  "name": "update_pull_request_draft_state",
+  "description": "Mark a pull request as draft or ready for review.",
+  "annotations": {
+   "readOnlyHint": false
+  },
+  "source": "github-mcp-server/pkg/github/pullrequests_granular.go"
+ },
+ {
+  "name": "update_secret_scanning_alert",
+  "description": "Update a secret scanning alert's state, assignee, or validity override. ",
+  "annotations": {},
+  "source": "github-mcp-server/pkg/github/update_secret_scanning_alert.go"
+ }
+]

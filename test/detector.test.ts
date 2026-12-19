@@ -37,6 +37,29 @@ describe("detector (AC-001: four categories, binary confidence, ambiguous untouc
     expect(r.detections).toEqual([]);
   });
 
+  it.each([
+    "First poll fails with a 503; retry then follows the happy sequence",
+    "retry ignores errorPath and proceeds, so the client does not loop on the same error.",
+    "no error context matched (retry/credential_set/auth_refresh/setup) → no tool can be selected",
+    "wait for input",
+  ])("does not flag a description of retrying or waiting: %s", (text) => {
+    expect(cats(text)).toEqual([]);
+  });
+
+  it.each([
+    "Active credentials changed while the request was in flight. Retry the request.",
+    "Local daemon startup is still in progress. Retry the command; the lock has been preserved.",
+    "Rate limited, try again later",
+    "Please wait a moment before trying again.",
+    "Retry.",
+    "Quota exceeded. Wait for 30 seconds.",
+    "Failed to start trial. Please try again or visit your Sentry settings.",
+    "Analysis state lost. Please try again by running the analysis tool.",
+    "Unlink the existing issue first; retry if another link operation was in progress.",
+  ])("still flags an instruction to retry or wait: %s", (text) => {
+    expect(cats(text)).toContain("bare_wait");
+  });
+
   it("a wait that names a server tool is not bare", () => {
     expect(cats("Rate limited. Wait, then call search_repositories again.", ["search_repositories"])).toEqual([]);
     expect(cats("Rate limited. Wait before retrying.", ["search_repositories"])).toEqual(["bare_wait"]);

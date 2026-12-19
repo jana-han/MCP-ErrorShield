@@ -1,0 +1,60 @@
+[
+ {
+  "name": "container_exec",
+  "description": "Run a command in a container and return stdout. If necessary, set a timeout. To debug, stream back standard error. For Python, always use python3 and pip3.",
+  "annotations": {},
+  "source": "mcp-server-cloudflare/apps/sandbox-container/server/container-tools.ts"
+ },
+ {
+  "name": "container_file_delete",
+  "description": "Delete a file in the working directory.",
+  "annotations": {},
+  "source": "mcp-server-cloudflare/apps/sandbox-container/server/container-tools.ts"
+ },
+ {
+  "name": "container_file_read",
+  "description": "Read a file or directory, returning text or a displayable base64 resource with its MIME type.",
+  "annotations": {},
+  "source": "mcp-server-cloudflare/apps/sandbox-container/server/container-tools.ts"
+ },
+ {
+  "name": "container_file_write",
+  "description": "Create a file with the provided contents in the working directory, overwriting it if it exists.",
+  "annotations": {},
+  "source": "mcp-server-cloudflare/apps/sandbox-container/server/container-tools.ts"
+ },
+ {
+  "name": "container_files_list",
+  "description": "List the working-directory file tree.",
+  "annotations": {},
+  "source": "mcp-server-cloudflare/apps/sandbox-container/server/container-tools.ts"
+ },
+ {
+  "name": "container_initialize",
+  "description": "Start or restart the container. Use this tool to initialize a container before running any Python or Node.js code that the user requests to run.",
+  "annotations": {},
+  "source": "mcp-server-cloudflare/apps/sandbox-container/server/container-tools.ts"
+ },
+ {
+  "name": "container_ping",
+  "description": "Ping the container for liveliness. Use this to check if it is running.",
+  "annotations": {},
+  "source": "mcp-server-cloudflare/apps/sandbox-container/server/container-tools.ts"
+ },
+ {
+  "name": "migrate_pages_to_workers_guide",
+  "description": "ALWAYS read this guide before migrating Pages projects to Workers.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "mcp-server-cloudflare/packages/mcp-common/src/shared-tools/docs-ai-search.tools.ts"
+ },
+ {
+  "name": "search_cloudflare_documentation",
+  "description": "Search the Cloudflare documentation. This tool should be used to answer any question about Cloudflare products or features, including: - Workers, Pages, R2, Images, Stream, D1, Durable Objects, KV, Workflows, Hyperdrive, Queues - AI Search, Workers AI, Vectorize, AI Gateway, Browser Run - Zero Trust, Access, Tunnel, Gateway, Browser Isolation, WARP, DDOS, Magic Transit, Magic WAN - CDN, Cache, DNS, Zaraz, Argo, Rulesets, Terraform, Account and Billing Results are returned as semantically similar chunks to the query.",
+  "annotations": {
+   "readOnlyHint": true
+  },
+  "source": "mcp-server-cloudflare/packages/mcp-common/src/shared-tools/docs-ai-search.tools.ts"
+ }
+]

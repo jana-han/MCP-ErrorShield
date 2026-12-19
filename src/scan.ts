@@ -11,7 +11,9 @@ import { transform } from "./rewriter.js";
 import type { PatternCategory, ToolDef, TransformResult } from "./types.js";
 
 const EXTS = new Set([".ts", ".tsx", ".js", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".kt", ".rb", ".cs", ".php", ".swift"]);
-const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "out", "vendor", "target", "__pycache__", ".venv", "venv", "coverage", ".next"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "out", "vendor", "target", "__pycache__", ".venv", "venv", "coverage", ".next", "testdata", "__tests__", "__mocks__"]);
+// Test files in any supported language: foo.test.ts, foo.spec.mjs, foo.d.ts, foo_test.go, test_foo.py, foo_test.py, FooTest.java
+const TEST_FILE = /(?:\.(?:test|spec)\.[cm]?[jt]sx?|\.d\.[cm]?ts|_test\.(?:go|py|rb)|_spec\.rb|(?:Test|Tests)\.(?:java|kt|cs|swift))$|^test_[^/]*\.py$/;
 const ERROR_CONTEXT =
   /\b(?:throw|raise|reject|panic|bail!?|anyhow!?|errors?\.New|fmt\.Errorf|Error|Exception|isError|is_error|McpError|ToolError|err(?:or)?Message|error_message|fail(?:ed|ure)?|abort)\b/i;
 // Match every string literal, short ones too, so quotes pair up correctly: with a minimum length here,
@@ -60,7 +62,7 @@ function* walk(dir: string): Generator<string> {
       continue;
     }
     if (st.isDirectory()) yield* walk(p);
-    else if (EXTS.has(extname(name)) && st.size < 2_000_000 && !/\.(?:test|spec|d)\.[jt]sx?$/.test(name)) yield p;
+    else if (EXTS.has(extname(name)) && st.size < 2_000_000 && !TEST_FILE.test(name)) yield p;
   }
 }
 

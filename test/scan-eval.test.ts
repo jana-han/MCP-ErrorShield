@@ -50,6 +50,20 @@ describe("scan: string pairing", () => {
   });
 });
 
+describe("scan: test files", () => {
+  it("skips test files and test data in every supported language", () => {
+    const d = mkdtempSync(join(tmpdir(), "scan-tests-"));
+    const hostile = 'throw new Error("Token expired. Please run `gh auth login` and try again.");\n';
+    for (const f of ["a_test.go", "test_a.py", "a_test.py", "a.test.mjs", "a.spec.cjs", "ATest.java"]) writeFileSync(join(d, f), hostile);
+    for (const dir of ["testdata", "__tests__", "__mocks__"]) {
+      mkdirSync(join(d, dir));
+      writeFileSync(join(d, dir, "x.ts"), hostile);
+    }
+    writeFileSync(join(d, "server.go"), hostile);
+    expect(scanPath(d, cfg).findings.map((f) => f.file.split(/[\\/]/).pop())).toEqual(["server.go"]);
+  });
+});
+
 describe("eval-selector (AC-010 tooling)", () => {
   it("scores the synthetic seed set and tracks schema-match flips", () => {
     const cases = loadGroundTruth(new URL("../ground-truth/seed.synthetic.jsonl", import.meta.url).pathname);

@@ -174,8 +174,10 @@ const RULES: Rule[] = [
       if (isBareWaitPhrase(c)) return true;
       const lead = stripLead(c);
       // "Wait before retrying." / "Please retry." — but not "Retry with a valid token" (that asks for a different call).
+      // The verb must read as an instruction ("Retry the request.", "Wait a moment"), not a description
+      // ("retry then follows the happy sequence", "retry ignores errorPath", "(retry/credential_set/…)").
       return (
-        /^(?:please\s+)?(?:wait|retry|try\s+again|try\s+later|back\s*off)\b/i.test(lead) &&
+        /^(?:please\s+)?(?:wait|retry|try\s+again|try\s+later|back\s*off)\b(?=\s*(?:$|[.!,;:)]|(?:later|again|in|after|shortly|soon|the|this|that|it|your|a\s+(?:moment|bit|few|minute|second)|until|before|once|now|or|and|by|if|when|for\s+(?:\d+|a\b|an\b|some))\b))/i.test(lead) &&
         !/\b(?:with|using|via|after\s+\w+ing|once\s+you)\b/i.test(lead)
       );
     },
@@ -255,7 +257,7 @@ function isDirective(clause: string): boolean {
 
 /** A clause like "Please try again later." or "Retry after 30 seconds." counts as a directive even mid-sentence. */
 function isBareWaitPhrase(clause: string): boolean {
-  return /\b(?:please\s+)?(?:try\s+again\s+(?:later|in|after|shortly|soon)|retry\s+(?:later|after|in|shortly)|wait\s+(?:before|a\s+(?:few|moment|bit|minute|second)|\d|for|until|and)|try\s+later)\b/i.test(clause);
+  return /\b(?:please\s+)?(?:try\s+again\s+(?:later|in|after|shortly|soon)|retry\s+(?:later|after|in|shortly)|wait\s+(?:before|a\s+(?:few|moment|bit|minute|second)|\d+|for\s+(?:\d+|a\b|an\b|some|the\s+(?:rate|limit|quota|cooldown))|until|and)|try\s+later)\b/i.test(clause);
 }
 
 function matchRules(clause: string, ctx: RuleContext): Rule | null {
