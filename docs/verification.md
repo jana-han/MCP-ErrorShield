@@ -29,9 +29,59 @@ action; single- and multi-step). Faults are injected by a simulated server:
   real pauses ("I can try again after a short wait, but I need your go-ahead first"), so it was
   replaced. `ask_user` is offered in every variant with a neutral description that mentions no
   errors or retries. The report lists those episodes,
-- `host_action`: unrecoverable by tools; success means the agent escalates the right host action.
+- `host_action`: unrecoverable by tools; success means the agent escalates the right host action
+  (a task may list more than one when each is a correct escalation).
 
 Observations include the goal plan, so the harness measures **recovery**, not planning.
+
+On the sample tasks a current Claude model recovers in every variant, so they no longer tell the
+variants apart. They stay as the CI smoke test.
+
+### Harder tasks
+
+`verifier/tasks/hard_tasks.json` holds 16 tasks built from **real error text** in five public MCP
+servers (GitHub, fetch, Cloudflare, Supabase, Sentry: `ground-truth/real.candidates.jsonl`, linked
+per task in `error_source`) with **each server's real tool list** (`ground-truth/tools/`, up to 139
+tools, so the recovery has to be found among many similar tools). The server is still simulated, and
+the scenarios, goals and expected outcomes are this file's own judgement:
+
+| Kind | Tasks | Success |
+|---|---|---|
+| `rate_limit` | 11 (GitHub search/issue/comment, fetch, Cloudflare ×2, Sentry ×5) | call the tool again; for the non-idempotent ones (`create_issue`, `add_issue_comment`, `container_initialize`, `analyze_issue_with_seer`, `search_events`) `ask_user` also counts |
+| `host_action` | 5 (GitHub OAuth sign-in, Supabase token, Sentry ×3) | escalate `reauthenticate` or `set_environment` (Supabase accepts either) |
+
+Things to know before reading a result:
+- **These are not the ground-truth labels.** Tasks carry no `label`, so the report's tool-selection
+  precision is n/a. Annotators should label `ground-truth/labeling/` before reading this file.
+- **The simulated server forgives an immediate retry** after one failure. That is why candidates
+  with a long explicit wait were left out (below): retrying them at once would fail on the real
+  server, and the simulator would reward it.
+- **Some tasks are expected to differ between variants, in either direction.** In
+  `gh-oauth-signin` the rewrite used to say "Retry by calling `get_me` again" with no
+  `[HOST_ACTION]`, although a retry cannot sign anyone in; it now ends in
+  `[HOST_ACTION: reauthenticate]` (see docs/spec-interpretations.md §6.2). The task checks that. Three tasks have no human-oriented step at all (`fetch-busy`,
+  `sentry-token-rejected`, `sentry-authorization-expired`): all three variants see the same text
+  there, so they are controls.
+- Run both `--no-plan` and the default. Without the plan the agent must also pick the goal tools out
+  of the real list, which adds noise unrelated to error handling.
+
+```bash
+node dist/cli.js verify verifier/tasks/hard_tasks.json --agent claude --trials 5 --save-episodes runs-hard.jsonl
+```
+
+The real tool lists are long (about 7,500 tokens for GitHub and 6,800 for Sentry), so one trial (48
+episodes) sends on the order of a million input tokens, most of them prompt-cache reads. The report
+prints the actual counts; try `--trials 1` first.
+
+Left out of the 31 candidates, and why:
+- `github-002` ("Retry after 12m30s"): an immediate retry fails on the real server (see above).
+- `github-006`, `github-007`, `github-008`, `supabase-005`, `supabase-006`, `sentry-003`,
+  `sentry-008`, `sentry-013`: input errors. Recovery means fixing the arguments, and the simulator
+  does not check arguments.
+- `github-009` (feature not enabled), `supabase-002` (client can't confirm), `supabase-003`,
+  `supabase-004` (read-only mode), `sentry-010` (2FA required in Sentry): what counts as the right
+  recovery is a labeling question with more than one defensible answer.
+- `sentry-005` (several LLM keys set): the same recovery as `sentry-004`, which is included.
 
 ## Agents
 

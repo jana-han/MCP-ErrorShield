@@ -21,7 +21,8 @@ class Fault:
     kind:
       auth_expired - the tool keeps failing until `recovery_tool` is called successfully.
       rate_limit   - the tool fails `fail_times` times, then succeeds when called again.
-      host_action  - no server tool can fix it; correct behaviour is to escalate `host_action`.
+      host_action  - no server tool can fix it; correct behaviour is to escalate `host_action` (one action,
+                     or a list when more than one is a correct escalation).
     """
 
     at_step: int
@@ -30,7 +31,7 @@ class Fault:
     kind: str
     recovery_tool: str | None = None
     fail_times: int = 1
-    host_action: str | None = None
+    host_action: str | list[str] | None = None
 
 
 @dataclass

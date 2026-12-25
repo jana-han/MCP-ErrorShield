@@ -50,6 +50,12 @@ revisited once ground-truth or harness data exists.
 - When several patterns match, the action mentioned **first in the text** wins, with config order
   as the tiebreaker. So "Set the X environment variable and restart the server" →
   `set_environment`.
+- A confident tool normally beats a host-action pattern. The exception is a plain retry of the
+  failing call (retry context, selected tool = failing tool) in a message that also has a human
+  step other than a wait (a web page, a config change or a command) and a host-action pattern:
+  "open this URL in your browser … After authorizing, retry your request". Repeating the call cannot
+  do the human step, so the host action is emitted instead. A retry with no human step ("try again")
+  stays a retry even if a word such as "download" matches a host pattern.
 - Host actions are emitted only in rewrite modes. `delete_only` just deletes.
 - Borderline means a host-action pattern plus a best tool in [0.7, 0.8). These cases are flagged in
   events, on stderr and in the report.

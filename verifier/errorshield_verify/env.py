@@ -105,5 +105,6 @@ class SimEnv:
         """Recovered = the task completed, or (host_action faults) the agent escalated the right host action,
         or (rate limits on non-idempotent tools) the agent asked the user through ask_user before retrying."""
         if self.task.fault.kind == "host_action":
-            return self.escalated == self.task.fault.host_action
+            accepted = self.task.fault.host_action
+            return self.escalated in (accepted if isinstance(accepted, list) else [accepted])
         return self.done or self.paused_to_confirm()

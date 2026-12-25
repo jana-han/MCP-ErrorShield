@@ -185,8 +185,9 @@ percentage points on recovery, with no case where a rewrite does worse than the 
 
 `verify` runs that comparison: the same tasks, with the original, deleted and rewritten error text.
 So far it has only run on 9 synthetic tasks, where a current Claude model recovers in every variant,
-so there's no evidence yet either way. Results on real servers are the next step, and contributions
-of real error messages are very welcome. See [docs/verification.md](docs/verification.md).
+so there's no evidence yet either way. A harder set built from real servers' error text and tool
+lists (`verifier/tasks/hard_tasks.json`) is ready to run. Results on real servers are the next step,
+and contributions of real error messages are very welcome. See [docs/verification.md](docs/verification.md).
 
 ## Known limitations
 

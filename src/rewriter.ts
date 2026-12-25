@@ -3,7 +3,10 @@
  *
  * Decision order (rewrite modes):
  *   1. No high-confidence detection → leave untouched.
- *   2. Tool selected with confidence ≥ threshold, not destructive, not ambiguous → tool reference.
+ *   2. Tool selected with confidence ≥ threshold, not destructive, not ambiguous → tool reference,
+ *      unless it is only a retry of the failing call that the message makes conditional on a human step
+ *      a host must take ("open this URL in your browser … then retry"): repeating the call cannot do
+ *      that step, so the host action wins.
  *   3. Host-action pattern present → [HOST_ACTION: <action>].
  *   4. Otherwise → deletion.
  * Deletion is the default mode (AC-003). Observe never modifies anything (US-001).
@@ -123,6 +126,13 @@ export function transform(input: TransformInput, cfg: Config): TransformResult {
   }
 
   const host = matchHostAction(errorText, cfg);
+  // A retry of the same call can't perform a step only the host can (sign in, set a variable, run a
+  // command). When the message pairs such a step with the retry, the host action goes first.
+  const humanStep = confident.some((d) => d.category !== "bare_wait");
+  if (host && humanStep && selection.tool && selection.context === "retry" && selection.tool === failingTool) {
+    safety.push(`retrying \`${failingTool}\` cannot do the human step the message asks for → host action ${host.action}`);
+    selection = { ...selection, tool: null, rationale: [...selection.rationale, `plain retry superseded by host action ${host.action}`] };
+  }
   const min = cfg.tool_selection.min_confidence;
   const borderline =
     !!host &&
