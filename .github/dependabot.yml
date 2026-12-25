@@ -1,0 +1,19 @@
+# Monthly, grouped updates. The workflows pin actions to commits, so this is what keeps them current.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      dev:
+        dependency-type: development
+      runtime:
+        dependency-type: production
