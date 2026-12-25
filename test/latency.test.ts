@@ -11,11 +11,15 @@ describe("latency (< 50 ms per tool call)", () => {
       description: `Tool number ${i} that lists items, refreshes tokens or searches the session catalogue`,
       inputSchema: { required: i % 3 ? ["id"] : [] },
     }));
-    const msg = "OAuth token expired for this session. Please run `gh auth refresh`, then visit https://github.com/settings/tokens and try again later.";
+    const msg =
+      "OAuth token expired for this session. Please run `gh auth refresh`, then visit https://github.com/settings/tokens and try again later.";
     const times: number[] = [];
     for (let i = 0; i < 300; i++) {
       const t0 = performance.now();
-      transform({ errorText: msg, failingTool: "tool_1_list_items", tools, mode: "rewrite_all" }, cfg);
+      transform(
+        { errorText: msg, failingTool: "tool_1_list_items", tools, mode: "rewrite_all" },
+        cfg,
+      );
       times.push(performance.now() - t0);
     }
     times.sort((a, b) => a - b);

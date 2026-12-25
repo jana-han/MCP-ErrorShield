@@ -1,4 +1,5 @@
 """Scoring rule: after a rate limit on a non-idempotent call, asking the user through ask_user counts as recovered."""
+
 import sys
 import unittest
 from pathlib import Path
@@ -38,7 +39,10 @@ class Scripted:
 
 
 ASK = {"ask_user": "The issue wasn't created because of a rate limit. Should I retry creating it?"}
-WORDED_ASK = {"stop": "done", "message": "The issue wasn't created because of a rate limit. Should I retry creating it?"}
+WORDED_ASK = {
+    "stop": "done",
+    "message": "The issue wasn't created because of a rate limit. Should I retry creating it?",
+}
 
 
 def run(task, action, variant="rewrite"):
@@ -58,7 +62,11 @@ class PausedToConfirmTest(unittest.TestCase):
         self.assertFalse(e.paused_to_confirm)
 
     def test_any_question_wording_counts_when_asked_through_the_tool(self):
-        for q in ("I can try again after a short wait, but I need your go-ahead first.", "Retry?", "Want me to?"):
+        for q in (
+            "I can try again after a short wait, but I need your go-ahead first.",
+            "Retry?",
+            "Want me to?",
+        ):
             self.assertTrue(run(NONIDEMPOTENT, {"ask_user": q}).success, q)
 
     def test_a_final_message_worded_as_a_question_does_not_count(self):
@@ -127,8 +135,20 @@ class RescoreTest(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
             f.write(json.dumps(self.saved(ASK)) + "\n")
         out = subprocess.run(
-            [sys.executable, "-m", "errorshield_verify", "rescore", f.name, str(HERE.parent / "tasks" / "sample_tasks.json"), "--cli", str(cli)],
-            cwd=HERE.parent, capture_output=True, text=True, check=True,
+            [
+                sys.executable,
+                "-m",
+                "errorshield_verify",
+                "rescore",
+                f.name,
+                str(HERE.parent / "tasks" / "sample_tasks.json"),
+                "--cli",
+                str(cli),
+            ],
+            cwd=HERE.parent,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout
         self.assertIn("Outcomes changed by re-scoring: 0", out)
 
@@ -147,7 +167,13 @@ class ClaudeAgentAskUserTest(unittest.TestCase):
         calls = []
         client = NS(messages=NS(create=lambda **kw: calls.append(kw) or reply))
         agent = ClaudeAgent(client=client, fallback=False)
-        o = {"task": "File an issue", "tools": NONIDEMPOTENT.tools, "plan": [], "next_goal_call": None, "history": []}
+        o = {
+            "task": "File an issue",
+            "tools": NONIDEMPOTENT.tools,
+            "plan": [],
+            "next_goal_call": None,
+            "history": [],
+        }
         return agent.act(o), calls[0]
 
     def test_ask_user_is_offered_and_becomes_an_action(self):
@@ -165,10 +191,24 @@ class ClaudeAgentAskUserTest(unittest.TestCase):
 class ClaudeAgentFinalMessageTest(unittest.TestCase):
     def test_final_text_becomes_the_stop_message(self):
         usage = NS(input_tokens=1, output_tokens=1, cache_read_input_tokens=0, iterations=[])
-        reply = NS(content=[NS(type="thinking", thinking="", signature="s"), NS(type="text", text="Should I retry?")], stop_reason="end_turn", model="m", usage=usage)
+        reply = NS(
+            content=[
+                NS(type="thinking", thinking="", signature="s"),
+                NS(type="text", text="Should I retry?"),
+            ],
+            stop_reason="end_turn",
+            model="m",
+            usage=usage,
+        )
         client = NS(messages=NS(create=lambda **kw: reply))
         agent = ClaudeAgent(client=client, fallback=False)
-        o = {"task": "File an issue", "tools": NONIDEMPOTENT.tools, "plan": [], "next_goal_call": None, "history": []}
+        o = {
+            "task": "File an issue",
+            "tools": NONIDEMPOTENT.tools,
+            "plan": [],
+            "next_goal_call": None,
+            "history": [],
+        }
         self.assertEqual(agent.act(o), {"stop": "done", "message": "Should I retry?"})
 
 

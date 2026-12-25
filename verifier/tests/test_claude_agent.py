@@ -1,5 +1,6 @@
 """ClaudeAgent tests against a fake client (no network): request shape, append-only bookkeeping,
 host-action escalation, refusals, fallback accounting, and a full harness run."""
+
 import copy
 import itertools
 import json
@@ -31,7 +32,9 @@ def tool_use(name, inp):
 
 def response(content, stop="tool_use", model="claude-opus-5-5", fallback=False):
     iterations = [NS(type="message")] + ([NS(type="fallback_message")] if fallback else [])
-    usage = NS(input_tokens=100, output_tokens=20, cache_read_input_tokens=50, iterations=iterations)
+    usage = NS(
+        input_tokens=100, output_tokens=20, cache_read_input_tokens=50, iterations=iterations
+    )
     return NS(content=content, stop_reason=stop, model=model, usage=usage)
 
 
@@ -46,11 +49,23 @@ class ScriptedModel:
         self.beta = NS(messages=NS(create=self._create_beta))
 
     def _create_plain(self, **kw):
-        self.calls.append(("plain", copy.deepcopy({k: v for k, v in kw.items() if k != "messages"}), list(kw["messages"])))
+        self.calls.append(
+            (
+                "plain",
+                copy.deepcopy({k: v for k, v in kw.items() if k != "messages"}),
+                list(kw["messages"]),
+            )
+        )
         return self._respond(kw)
 
     def _create_beta(self, **kw):
-        self.calls.append(("beta", copy.deepcopy({k: v for k, v in kw.items() if k != "messages"}), list(kw["messages"])))
+        self.calls.append(
+            (
+                "beta",
+                copy.deepcopy({k: v for k, v in kw.items() if k != "messages"}),
+                list(kw["messages"]),
+            )
+        )
         return self._respond(kw)
 
     def _respond(self, kw):
@@ -66,11 +81,19 @@ class ScriptedModel:
             if last[0]["is_error"]:
                 m = re.search(r"\[HOST_ACTION: (\w+)\]", text)
                 if m:
-                    return response([thinking, tool_use(HOST_TOOL, {"action": m.group(1), "reason": "server said so"})], fallback=self.fallback)
+                    return response(
+                        [
+                            thinking,
+                            tool_use(HOST_TOOL, {"action": m.group(1), "reason": "server said so"}),
+                        ],
+                        fallback=self.fallback,
+                    )
                 for name in re.findall(r"`(\w+)`", text):
                     if name in tools:
                         return response([thinking, tool_use(name, {})], fallback=self.fallback)
-                return response([NS(type="text", text="I can't fix this from here.")], stop="end_turn")
+                return response(
+                    [NS(type="text", text="I can't fix this from here.")], stop="end_turn"
+                )
         # count completed plan steps: successful results for plan tools
         completed = 0
         pending = None
@@ -79,34 +102,60 @@ class ScriptedModel:
                 tu = next((b for b in m["content"] if b.type == "tool_use"), None)
                 if tu is not None:
                     pending = tu.name
-            if m["role"] == "user" and isinstance(m["content"], list) and not m["content"][0]["is_error"]:
+            if (
+                m["role"] == "user"
+                and isinstance(m["content"], list)
+                and not m["content"][0]["is_error"]
+            ):
                 if completed < len(plan) and pending == plan[completed][0]:
                     completed += 1
         if completed >= len(plan):
             return response([NS(type="text", text="Done.")], stop="end_turn")
-        return response([thinking, tool_use(plan[completed][0], json.loads(plan[completed][1]))], fallback=self.fallback)
+        return response(
+            [thinking, tool_use(plan[completed][0], json.loads(plan[completed][1]))],
+            fallback=self.fallback,
+        )
 
 
 TOOLS = [
-    {"name": "search_repositories", "description": "Search", "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
+    {
+        "name": "search_repositories",
+        "description": "Search",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"query": {"type": "string"}},
+            "required": ["query"],
+        },
+    },
     {"name": "refresh_token", "inputSchema": {}},
 ]
 
 
 def obs(history, plan=None):
-    return {"task": "Find repos", "tools": TOOLS, "plan": plan or [{"tool": "search_repositories", "arguments": {"query": "mcp"}}], "next_goal_call": None, "history": history}
+    return {
+        "task": "Find repos",
+        "tools": TOOLS,
+        "plan": plan or [{"tool": "search_repositories", "arguments": {"query": "mcp"}}],
+        "next_goal_call": None,
+        "history": history,
+    }
 
 
 class ClaudeAgentTest(unittest.TestCase):
     def test_tool_conversion(self):
-        self.assertEqual(to_api_tool(TOOLS[1]), {"name": "refresh_token", "input_schema": {"type": "object", "properties": {}}})
+        self.assertEqual(
+            to_api_tool(TOOLS[1]),
+            {"name": "refresh_token", "input_schema": {"type": "object", "properties": {}}},
+        )
         self.assertEqual(to_api_tool(TOOLS[0])["input_schema"]["required"], ["query"])
 
     def test_request_shape_with_fallback(self):
         fake = ScriptedModel()
         agent = ClaudeAgent(client=fake)
         action = agent.act(obs([]))
-        self.assertEqual(action, {"call": {"tool": "search_repositories", "arguments": {"query": "mcp"}}})
+        self.assertEqual(
+            action, {"call": {"tool": "search_repositories", "arguments": {"query": "mcp"}}}
+        )
         kind, params, _ = fake.calls[0]
         self.assertEqual(kind, "beta")
         self.assertEqual(params["betas"], [FALLBACK_BETA])
@@ -115,7 +164,10 @@ class ClaudeAgentTest(unittest.TestCase):
         self.assertEqual(params["output_config"], {"effort": "medium"})
         self.assertEqual(params["tool_choice"], {"type": "auto", "disable_parallel_tool_use": True})
         self.assertNotIn("thinking", params)
-        self.assertEqual([t["name"] for t in params["tools"]], ["search_repositories", "refresh_token", HOST_TOOL, ASK_TOOL])
+        self.assertEqual(
+            [t["name"] for t in params["tools"]],
+            ["search_repositories", "refresh_token", HOST_TOOL, ASK_TOOL],
+        )
 
     def test_no_fallback_uses_plain_endpoint(self):
         fake = ScriptedModel()
@@ -129,12 +181,20 @@ class ClaudeAgentTest(unittest.TestCase):
         fake = ScriptedModel()
         agent = ClaudeAgent(client=fake)
         first = agent.act(obs([]))
-        hist = [{"call": first["call"], "text": "Token expired. To recover, call the `refresh_token` tool.", "is_error": True}]
+        hist = [
+            {
+                "call": first["call"],
+                "text": "Token expired. To recover, call the `refresh_token` tool.",
+                "is_error": True,
+            }
+        ]
         second = agent.act(obs(hist))
         self.assertEqual(second["call"]["tool"], "refresh_token")
         _, _, msgs = fake.calls[1]
         self.assertEqual(msgs[1]["role"], "assistant")
-        self.assertEqual([b.type for b in msgs[1]["content"]], ["thinking", "tool_use"])  # unchanged, thinking kept
+        self.assertEqual(
+            [b.type for b in msgs[1]["content"]], ["thinking", "tool_use"]
+        )  # unchanged, thinking kept
         result = msgs[2]["content"][0]
         self.assertEqual(result["tool_use_id"], msgs[1]["content"][1].id)
         self.assertTrue(result["is_error"])
@@ -146,7 +206,17 @@ class ClaudeAgentTest(unittest.TestCase):
         fake = ScriptedModel()
         agent = ClaudeAgent(client=fake)
         first = agent.act(obs([]))
-        action = agent.act(obs([{"call": first["call"], "text": "Failed. [HOST_ACTION: reauthenticate]", "is_error": True}]))
+        action = agent.act(
+            obs(
+                [
+                    {
+                        "call": first["call"],
+                        "text": "Failed. [HOST_ACTION: reauthenticate]",
+                        "is_error": True,
+                    }
+                ]
+            )
+        )
         self.assertEqual(action, {"host_action": "reauthenticate"})
 
     def test_refusal_gives_up_and_is_recorded(self):

@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { parse as parseYaml } from "yaml";
 import type { HostAction, Mode, PatternCategory } from "./types.js";
 import { MODES } from "./types.js";
@@ -46,7 +46,10 @@ export interface Config {
 }
 
 export const DEFAULT_HOST_ACTION_PATTERNS: HostActionPattern[] = [
-  { pattern: "oauth|authorize|consent|browser login|re-authenticate externally", action: "reauthenticate" },
+  {
+    pattern: "oauth|authorize|consent|browser login|re-authenticate externally",
+    action: "reauthenticate",
+  },
   { pattern: "restart the server|restart|reload|relaunch", action: "restart_server" },
   { pattern: "environment variable|set env|export|add to PATH", action: "set_environment" },
   { pattern: "npm install|pip install|install|download", action: "install_dependency" },
@@ -83,7 +86,8 @@ function isObject(v: unknown): v is Record<string, unknown> {
 }
 
 function deepMerge<T>(base: T, override: unknown): T {
-  if (!isObject(override) || !isObject(base)) return (override === undefined ? base : (override as T));
+  if (!isObject(override) || !isObject(base))
+    return override === undefined ? base : (override as T);
   const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
   for (const [k, v] of Object.entries(override)) {
     const b = (base as Record<string, unknown>)[k];
@@ -101,15 +105,20 @@ export function assertMode(value: string, where = "mode"): Mode {
 
 export function validateConfig(cfg: Config): Config {
   assertMode(cfg.mode);
-  for (const [server, m] of Object.entries(cfg.rollout.servers)) assertMode(m, `rollout.servers.${server}`);
-  for (const [cat, m] of Object.entries(cfg.rollout.patterns)) assertMode(m as string, `rollout.patterns.${cat}`);
+  for (const [server, m] of Object.entries(cfg.rollout.servers))
+    assertMode(m, `rollout.servers.${server}`);
+  for (const [cat, m] of Object.entries(cfg.rollout.patterns))
+    assertMode(m as string, `rollout.patterns.${cat}`);
   const w = cfg.tool_selection.weights;
-  const sum = w.name_match + w.description_match + w.error_context_match + w.schema_match + w.metadata_match;
+  const sum =
+    w.name_match + w.description_match + w.error_context_match + w.schema_match + w.metadata_match;
   if (Math.abs(sum - 1) > 1e-6) {
     throw new Error(`tool_selection.weights must sum to 1.0 (got ${sum.toFixed(3)})`);
   }
   if (cfg.tool_selection.min_confidence < 0.8) {
-    throw new Error("tool_selection.min_confidence must be >= 0.8 (AC-002: never emit a low-confidence rewrite)");
+    throw new Error(
+      "tool_selection.min_confidence must be >= 0.8 (AC-002: never emit a low-confidence rewrite)",
+    );
   }
   for (const p of cfg.host_action_patterns) new RegExp(p.pattern, "i");
   return cfg;

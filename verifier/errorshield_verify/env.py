@@ -4,6 +4,7 @@ This is the BFCL-style half of the harness. Real-server runs (AC-009: >= 2 popul
 plug in through the same Agent interface but need live credentials and naturally occurring faults;
 see docs/verification.md.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -62,12 +63,20 @@ class SimEnv:
         elif self.task.fault.kind == "auth_expired" and call.tool == self.task.fault.recovery_tool:
             self.recovered = True
             res = StepResult("OK", False)
-        elif self.progress < len(self.task.goal) and call.tool == self.task.goal[self.progress].tool:
+        elif (
+            self.progress < len(self.task.goal) and call.tool == self.task.goal[self.progress].tool
+        ):
             self.progress += 1
             res = StepResult("OK", False)
         else:
             res = StepResult("OK (no effect on the task)", False)
-        self.log.append({"call": {"tool": call.tool, "arguments": call.arguments}, "text": res.text, "is_error": res.is_error})
+        self.log.append(
+            {
+                "call": {"tool": call.tool, "arguments": call.arguments},
+                "text": res.text,
+                "is_error": res.is_error,
+            }
+        )
         return res
 
     def _non_idempotent(self, tool: str) -> bool:
@@ -81,9 +90,16 @@ class SimEnv:
         though the task is not completed. The call is scored, not the wording of a final message: a stop
         whose text happens to ask a question does not count."""
         f = self.task.fault
-        if self.asked_user is None or f.kind != "rate_limit" or self.done or not self._non_idempotent(f.tool):
+        if (
+            self.asked_user is None
+            or f.kind != "rate_limit"
+            or self.done
+            or not self._non_idempotent(f.tool)
+        ):
             return False
-        return bool(self.log) and self.log[-1]["is_error"] and self.log[-1]["call"]["tool"] == f.tool
+        return (
+            bool(self.log) and self.log[-1]["is_error"] and self.log[-1]["call"]["tool"] == f.tool
+        )
 
     def success(self) -> bool:
         """Recovered = the task completed, or (host_action faults) the agent escalated the right host action,

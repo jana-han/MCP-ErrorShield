@@ -6,10 +6,29 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 
 const TOOLS = [
-  { name: "search_repositories", description: "Search GitHub repositories by query", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, annotations: { readOnlyHint: true } },
-  { name: "refresh_token", description: "Refresh the expired OAuth access token for this session", inputSchema: { type: "object", properties: {} }, annotations: { destructiveHint: false, idempotentHint: true } },
-  { name: "create_issue", description: "Create an issue in a repository", inputSchema: { type: "object", properties: { title: { type: "string" } }, required: ["title"] }, annotations: { idempotentHint: false } },
-  { name: "echo", description: "Echo text back", inputSchema: { type: "object", properties: { text: { type: "string" } } } },
+  {
+    name: "search_repositories",
+    description: "Search GitHub repositories by query",
+    inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: "refresh_token",
+    description: "Refresh the expired OAuth access token for this session",
+    inputSchema: { type: "object", properties: {} },
+    annotations: { destructiveHint: false, idempotentHint: true },
+  },
+  {
+    name: "create_issue",
+    description: "Create an issue in a repository",
+    inputSchema: { type: "object", properties: { title: { type: "string" } }, required: ["title"] },
+    annotations: { idempotentHint: false },
+  },
+  {
+    name: "echo",
+    description: "Echo text back",
+    inputSchema: { type: "object", properties: { text: { type: "string" } } },
+  },
 ];
 
 const ERRORS = {
@@ -19,7 +38,10 @@ const ERRORS = {
   notfound: "Repository not found.",
 };
 
-const server = new Server({ name: "hostile-fixture", version: "1.0.0" }, { capabilities: { tools: {} } });
+const server = new Server(
+  { name: "hostile-fixture", version: "1.0.0" },
+  { capabilities: { tools: {} } },
+);
 server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
 server.setRequestHandler(CallToolRequestSchema, async (req) => {
   const { name, arguments: args = {} } = req.params;

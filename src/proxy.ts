@@ -9,12 +9,12 @@
  */
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
+import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
 import type { Config } from "./config.js";
 import { type EventLog, SWALLOW_WARNING, truncate } from "./events.js";
 import { transform } from "./rewriter.js";
-import { type StateWatcher, resolveMode } from "./state.js";
+import { resolveMode, type StateWatcher } from "./state.js";
 import { snapshotName, writeSnapshot } from "./toolsSnapshot.js";
 import type { Mode, ToolDef } from "./types.js";
 
@@ -70,8 +70,10 @@ export class ShieldCore {
     const m = msg as { id?: Id; method?: string; params?: Record<string, unknown> };
     if (m.method) this.lastErrorAt = null; // host kept going → not a swallow-and-exit
     if (m.method && m.id !== undefined) {
-      if (m.method === "tools/call") this.pending.set(m.id, { method: m.method, tool: String(m.params?.name ?? "") });
-      else if (m.method === "tools/list") this.pending.set(m.id, { method: m.method, cursor: m.params?.cursor });
+      if (m.method === "tools/call")
+        this.pending.set(m.id, { method: m.method, tool: String(m.params?.name ?? "") });
+      else if (m.method === "tools/list")
+        this.pending.set(m.id, { method: m.method, cursor: m.params?.cursor });
       else if (m.method === "initialize") {
         const info = m.params?.clientInfo as { name?: string; version?: string } | undefined;
         this.client = info;
@@ -104,18 +106,27 @@ export class ShieldCore {
         this.tools = p.cursor ? [...this.tools, ...tools] : tools;
         if (this.opts.snapshotDir && !m.result.nextCursor) {
           this.toolsSnapshot = snapshotName(this.opts.server, this.tools);
-          writeSnapshot(this.opts.snapshotDir, this.toolsSnapshot, this.tools, (e) => this.warn(`[errorshield] could not save tools snapshot: ${e.message}`));
+          writeSnapshot(this.opts.snapshotDir, this.toolsSnapshot, this.tools, (e) =>
+            this.warn(`[errorshield] could not save tools snapshot: ${e.message}`),
+          );
         }
         return msg;
       }
-      if (p.method === "tools/call" && m.result.isError === true) return this.handleToolError(msg, m.result, p.tool ?? "");
+      if (p.method === "tools/call" && m.result.isError === true)
+        return this.handleToolError(msg, m.result, p.tool ?? "");
     } catch (err) {
-      this.opts.warn?.(`[errorshield] internal error, forwarding original: ${(err as Error).message}`);
+      this.opts.warn?.(
+        `[errorshield] internal error, forwarding original: ${(err as Error).message}`,
+      );
     }
     return msg;
   }
 
-  private handleToolError(msg: JSONRPCMessage, result: Record<string, unknown>, tool: string): JSONRPCMessage {
+  private handleToolError(
+    msg: JSONRPCMessage,
+    result: Record<string, unknown>,
+    tool: string,
+  ): JSONRPCMessage {
     const content = (result.content as Array<{ type: string; text?: string }> | undefined) ?? [];
     const resolved = this.modeNow();
     let changed = false;
@@ -123,7 +134,16 @@ export class ShieldCore {
     const newContent = content.map((item) => {
       if (item.type !== "text" || typeof item.text !== "string" || !item.text.trim()) return item;
       const t0 = performance.now();
-      const r = transform({ errorText: item.text, failingTool: tool, tools: this.tools, mode: resolved.mode, categoryModes: resolved.categoryModes }, this.opts.cfg);
+      const r = transform(
+        {
+          errorText: item.text,
+          failingTool: tool,
+          tools: this.tools,
+          mode: resolved.mode,
+          categoryModes: resolved.categoryModes,
+        },
+        this.opts.cfg,
+      );
       const latencyMs = Math.round((performance.now() - t0) * 1000) / 1000;
       if (!r.detections.length) return item;
       const top = r.selection?.candidates[0];
@@ -157,7 +177,9 @@ export class ShieldCore {
         ...(this.swallowWarned ? { hostWarning: SWALLOW_WARNING } : {}),
       });
       if (r.borderline) {
-        this.opts.warn?.(`[errorshield] borderline: ${tool} tool=${top?.tool}@${r.selection?.confidence.toFixed(2)} host_action=${r.hostAction}`);
+        this.opts.warn?.(
+          `[errorshield] borderline: ${tool} tool=${top?.tool}@${r.selection?.confidence.toFixed(2)} host_action=${r.hostAction}`,
+        );
       }
       if (r.output !== item.text) {
         changed = true;
@@ -188,8 +210,13 @@ export class ShieldCore {
 
   /** Called when the host side closes. A close right after an error with no further request is a swallow signal. */
   onClientClosed(): void {
-    if (this.lastErrorAt !== null && this.now() - this.lastErrorAt <= this.opts.cfg.host_swallowing.exit_window_ms) {
-      this.emitSwallowWarning(`session ended ${this.now() - this.lastErrorAt} ms after an isError result with no further request`);
+    if (
+      this.lastErrorAt !== null &&
+      this.now() - this.lastErrorAt <= this.opts.cfg.host_swallowing.exit_window_ms
+    ) {
+      this.emitSwallowWarning(
+        `session ended ${this.now() - this.lastErrorAt} ms after an isError result with no further request`,
+      );
     }
   }
 
@@ -214,7 +241,11 @@ export interface ProxyOptions extends ShieldCoreOptions {
 }
 
 /** Wire the core between two transports. Exposed for tests (in-memory transports). */
-export async function connect(core: ShieldCore, upstream: Transport, downstream: Transport): Promise<void> {
+export async function connect(
+  core: ShieldCore,
+  upstream: Transport,
+  downstream: Transport,
+): Promise<void> {
   let closing = false;
   const closeAll = async () => {
     if (closing) return;
@@ -222,10 +253,14 @@ export async function connect(core: ShieldCore, upstream: Transport, downstream:
     await Promise.allSettled([upstream.close(), downstream.close()]);
   };
   upstream.onmessage = (msg) => {
-    void downstream.send(core.fromClient(msg)).catch((e: Error) => core.warn(`[errorshield] send downstream failed: ${e.message}`));
+    void downstream
+      .send(core.fromClient(msg))
+      .catch((e: Error) => core.warn(`[errorshield] send downstream failed: ${e.message}`));
   };
   downstream.onmessage = (msg) => {
-    void upstream.send(core.fromServer(msg)).catch((e: Error) => core.warn(`[errorshield] send upstream failed: ${e.message}`));
+    void upstream
+      .send(core.fromServer(msg))
+      .catch((e: Error) => core.warn(`[errorshield] send upstream failed: ${e.message}`));
   };
   upstream.onclose = () => {
     core.onClientClosed();
@@ -243,7 +278,9 @@ export async function runProxy(opts: ProxyOptions): Promise<void> {
   const downstream = new StdioClientTransport({
     command: opts.command,
     args: opts.args,
-    env: Object.fromEntries(Object.entries(process.env).filter((e): e is [string, string] => typeof e[1] === "string")),
+    env: Object.fromEntries(
+      Object.entries(process.env).filter((e): e is [string, string] => typeof e[1] === "string"),
+    ),
     stderr: "inherit",
   });
   const upstream = new StdioServerTransport();

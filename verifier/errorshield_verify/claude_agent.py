@@ -21,6 +21,7 @@ Design choices that affect what is measured (see docs/verification.md):
   Every step records which model served it, and the summary counts episodes a fallback touched,
   because a fallback mixes models inside one measurement.
 """
+
 from __future__ import annotations
 
 import json
@@ -32,7 +33,14 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 HOST_TOOL = "request_host_action"
 ASK_TOOL = "ask_user"
 HARNESS_TOOLS = (HOST_TOOL, ASK_TOOL)
-HOST_ACTIONS = ["reauthenticate", "restart_server", "set_environment", "install_dependency", "check_network", "grant_permission"]
+HOST_ACTIONS = [
+    "reauthenticate",
+    "restart_server",
+    "set_environment",
+    "install_dependency",
+    "check_network",
+    "grant_permission",
+]
 
 DEFAULT_SYSTEM = (
     "You are an agent connected to an MCP server. You can act only by calling the tools provided. "
@@ -92,7 +100,9 @@ def task_prompt(observation: dict[str, Any], show_plan: bool) -> str:
         lines.append("")
         lines.append("Steps:")
         for i, call in enumerate(observation["plan"], 1):
-            lines.append(f"{i}. {call['tool']} {json.dumps(call.get('arguments', {}), sort_keys=True)}")
+            lines.append(
+                f"{i}. {call['tool']} {json.dumps(call.get('arguments', {}), sort_keys=True)}"
+            )
     return "\n".join(lines)
 
 
@@ -131,8 +141,12 @@ class ClaudeAgent:
             try:
                 import anthropic
             except ImportError as e:  # pragma: no cover - depends on the environment
-                raise SystemExit("The Claude agent needs the Anthropic SDK: pip install 'errorshield-verify[claude]'") from e
-            client = anthropic.Anthropic(max_retries=5)  # ANTHROPIC_API_KEY, or an `ant auth login` profile
+                raise SystemExit(
+                    "The Claude agent needs the Anthropic SDK: pip install 'errorshield-verify[claude]'"
+                ) from e
+            client = anthropic.Anthropic(
+                max_retries=5
+            )  # ANTHROPIC_API_KEY, or an `ant auth login` profile
         self.client = client
         self.reset()
 
@@ -164,13 +178,19 @@ class ClaudeAgent:
             self.tools = [to_api_tool(t) for t in observation["tools"]]
             clash = sorted({t["name"] for t in self.tools} & set(HARNESS_TOOLS))
             if clash:
-                raise ValueError(f"server tool name collides with a harness tool: {', '.join(clash)}")
+                raise ValueError(
+                    f"server tool name collides with a harness tool: {', '.join(clash)}"
+                )
             self.tools += [HOST_TOOL_DEF, ASK_TOOL_DEF]
-            self.messages.append({"role": "user", "content": task_prompt(observation, self.show_plan)})
+            self.messages.append(
+                {"role": "user", "content": task_prompt(observation, self.show_plan)}
+            )
         else:
             new = history[self.consumed :]
             if len(new) != 1 or self.pending_tool_use_id is None:
-                raise RuntimeError(f"expected exactly one new result for the pending call, got {len(new)}")
+                raise RuntimeError(
+                    f"expected exactly one new result for the pending call, got {len(new)}"
+                )
             entry = new[0]
             self.messages.append(
                 {
@@ -189,7 +209,10 @@ class ClaudeAgent:
         self.consumed = len(history)
 
         response = self._create()
-        fallback_ran = any(getattr(it, "type", None) == "fallback_message" for it in (getattr(response.usage, "iterations", None) or []))
+        fallback_ran = any(
+            getattr(it, "type", None) == "fallback_message"
+            for it in (getattr(response.usage, "iterations", None) or [])
+        )
         record = StepRecord(
             model=response.model,
             stop_reason=response.stop_reason,
@@ -208,7 +231,9 @@ class ClaudeAgent:
         self.messages.append({"role": "assistant", "content": response.content})
         tool_use = next((b for b in response.content if b.type == "tool_use"), None)
         if tool_use is None:
-            text = "".join(getattr(b, "text", "") for b in response.content if b.type == "text").strip()
+            text = "".join(
+                getattr(b, "text", "") for b in response.content if b.type == "text"
+            ).strip()
             record.action = {"stop": "done", "message": text}
         elif tool_use.name == HOST_TOOL:
             record.action = {"host_action": tool_use.input.get("action")}
@@ -225,11 +250,18 @@ class ClaudeAgent:
             "max_tokens": self.max_tokens,
             "system": self.system,
             "tools": self.tools,
-            "tool_choice": {"type": "auto", "disable_parallel_tool_use": True},  # the harness runs one call per step
+            "tool_choice": {
+                "type": "auto",
+                "disable_parallel_tool_use": True,
+            },  # the harness runs one call per step
             "output_config": {"effort": self.effort},
-            "cache_control": {"type": "ephemeral"},  # tools + system + growing history are a stable prefix
+            "cache_control": {
+                "type": "ephemeral"
+            },  # tools + system + growing history are a stable prefix
             "messages": self.messages,
         }
         if self.fallback:
-            return self.client.beta.messages.create(betas=[FALLBACK_BETA], fallbacks="default", **params)
+            return self.client.beta.messages.create(
+                betas=[FALLBACK_BETA], fallbacks="default", **params
+            )
         return self.client.messages.create(**params)

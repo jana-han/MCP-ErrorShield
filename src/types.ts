@@ -19,7 +19,12 @@ export const PATTERN_CATEGORIES: readonly PatternCategory[] = [
  */
 export type Mode = "observe" | "delete_only" | "rewrite_high_confidence" | "rewrite_all";
 
-export const MODES: readonly Mode[] = ["observe", "delete_only", "rewrite_high_confidence", "rewrite_all"];
+export const MODES: readonly Mode[] = [
+  "observe",
+  "delete_only",
+  "rewrite_high_confidence",
+  "rewrite_all",
+];
 
 /** Recovery context extracted from the error text (Section 6.1). */
 export type ErrorContext = "retry" | "credential_set" | "auth_refresh" | "setup";

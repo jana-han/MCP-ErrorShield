@@ -9,9 +9,9 @@
  *   > static config (rollout.servers / rollout.patterns / mode) > CLI --mode > default delete_only.
  * Per-category modes never loosen the server mode: the most conservative applies.
  */
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, dirname } from "node:path";
+import { dirname, join } from "node:path";
 import type { Config } from "./config.js";
 import type { Mode, PatternCategory } from "./types.js";
 
@@ -85,7 +85,12 @@ export function setMode(
   } else {
     delete state.global;
   }
-  state.history.push({ ts: now.toISOString(), mode, ...(server ? { server } : {}), ...(category ? { category } : {}) });
+  state.history.push({
+    ts: now.toISOString(),
+    mode,
+    ...(server ? { server } : {}),
+    ...(category ? { category } : {}),
+  });
   writeState(state, path);
   return state;
 }
@@ -116,15 +121,23 @@ export interface ResolvedMode {
   source: string;
 }
 
-export function resolveMode(server: string, cfg: Config, state: State, cliMode?: Mode): ResolvedMode {
+export function resolveMode(
+  server: string,
+  cfg: Config,
+  state: State,
+  cliMode?: Mode,
+): ResolvedMode {
   const s = state.servers[server];
   let mode: Mode;
   let source: string;
   if (s?.mode) [mode, source] = [s.mode, "state:server"];
   else if (state.global) [mode, source] = [state.global, "state:global"];
-  else if (cfg.rollout.per_server && cfg.rollout.servers[server]) [mode, source] = [cfg.rollout.servers[server]!, "config:server"];
+  else if (cfg.rollout.per_server && cfg.rollout.servers[server])
+    [mode, source] = [cfg.rollout.servers[server]!, "config:server"];
   else if (cliMode) [mode, source] = [cliMode, "cli"];
   else [mode, source] = [cfg.mode, "config"];
-  const categoryModes = cfg.rollout.per_pattern ? { ...cfg.rollout.patterns, ...(s?.patterns ?? {}) } : {};
+  const categoryModes = cfg.rollout.per_pattern
+    ? { ...cfg.rollout.patterns, ...(s?.patterns ?? {}) }
+    : {};
   return { mode, categoryModes, source };
 }

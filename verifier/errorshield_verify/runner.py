@@ -1,4 +1,5 @@
 """Run every task under the three variants and compute the comparison."""
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
@@ -28,7 +29,9 @@ class Episode:
     asked_user: str | None = None  # the question the agent asked through ask_user, if it did
 
 
-def run_episode(task: Task, text: str, agent: Agent, variant: str, trial: int, max_steps: int = 12) -> Episode:
+def run_episode(
+    task: Task, text: str, agent: Agent, variant: str, trial: int, max_steps: int = 12
+) -> Episode:
     env = SimEnv(task, text)
     if hasattr(agent, "reset"):
         agent.reset()  # stateful agents start a fresh conversation per episode
@@ -57,10 +60,30 @@ def run_episode(task: Task, text: str, agent: Agent, variant: str, trial: int, m
         if env.done and task.fault.kind != "host_action":
             break
     meta = agent.episode_meta() if hasattr(agent, "episode_meta") else {}
-    return Episode(task.id, variant, trial, env.success(), len(env.log), text, env.log, meta, env.paused_to_confirm(), env.final_message, env.stopped, env.escalated, env.asked_user)
+    return Episode(
+        task.id,
+        variant,
+        trial,
+        env.success(),
+        len(env.log),
+        text,
+        env.log,
+        meta,
+        env.paused_to_confirm(),
+        env.final_message,
+        env.stopped,
+        env.escalated,
+        env.asked_user,
+    )
 
 
-def run_all(tasks: list[Task], transforms: dict[str, dict[str, Any]], agent: Agent, trials: int = 1, max_steps: int = 12) -> list[Episode]:
+def run_all(
+    tasks: list[Task],
+    transforms: dict[str, dict[str, Any]],
+    agent: Agent,
+    trials: int = 1,
+    max_steps: int = 12,
+) -> list[Episode]:
     episodes = []
     for task in tasks:
         tr = transforms[task.id]
@@ -71,7 +94,9 @@ def run_all(tasks: list[Task], transforms: dict[str, dict[str, Any]], agent: Age
     return episodes
 
 
-def rescore(tasks: list[Task], saved: list[dict[str, Any]]) -> tuple[list[Episode], list[dict[str, Any]]]:
+def rescore(
+    tasks: list[Task], saved: list[dict[str, Any]]
+) -> tuple[list[Episode], list[dict[str, Any]]]:
     """Score saved episodes again under the current rules, without calling the agent.
 
     Each transcript is replayed through a fresh SimEnv (the simulation is deterministic), then how the
@@ -92,14 +117,23 @@ def rescore(tasks: list[Task], saved: list[dict[str, Any]]) -> tuple[list[Episod
                 c = entry["call"]
                 res = env.step(Call(c["tool"], c.get("arguments", {})))
                 if (res.text, res.is_error) != (entry["text"], entry["is_error"]):
-                    raise ValueError(f"{e.task_id}/{e.variant}/{e.trial}: replay differs from the saved transcript; was it run on another task file?")
+                    raise ValueError(
+                        f"{e.task_id}/{e.variant}/{e.trial}: replay differs from the saved transcript; was it run on another task file?"
+                    )
             env.stopped = e.stopped or ("done" if e.final_message is not None else None)
             env.final_message = e.final_message
             env.asked_user = e.asked_user
             before = e.success
             e.success, e.paused_to_confirm = env.success(), env.paused_to_confirm()
             if e.success != before:
-                changed.append({"episode": f"{e.task_id}/{e.variant}/{e.trial}", "before": before, "after": e.success, "final_message": e.asked_user or e.final_message})
+                changed.append(
+                    {
+                        "episode": f"{e.task_id}/{e.variant}/{e.trial}",
+                        "before": before,
+                        "after": e.success,
+                        "final_message": e.asked_user or e.final_message,
+                    }
+                )
         out.append(e)
     return out, changed
 
@@ -108,7 +142,12 @@ def _rate(eps: list[Episode]) -> float | None:
     return sum(e.success for e in eps) / len(eps) if eps else None
 
 
-def summarize(tasks: list[Task], transforms: dict[str, dict[str, Any]], episodes: list[Episode], agent_name: str) -> dict[str, Any]:
+def summarize(
+    tasks: list[Task],
+    transforms: dict[str, dict[str, Any]],
+    episodes: list[Episode],
+    agent_name: str,
+) -> dict[str, Any]:
     by_task_variant: dict[tuple[str, str], list[Episode]] = {}
     for e in episodes:
         by_task_variant.setdefault((e.task_id, e.variant), []).append(e)
@@ -116,11 +155,32 @@ def summarize(tasks: list[Task], transforms: dict[str, dict[str, Any]], episodes
     overall = {v: _rate([e for e in episodes if e.variant == v]) for v in VARIANTS}
     kinds = sorted({t.fault.kind for t in tasks})
     by_kind = {
-        k: {v: _rate([e for e in episodes if e.variant == v and next(t for t in tasks if t.id == e.task_id).fault.kind == k]) for v in VARIANTS}
+        k: {
+            v: _rate(
+                [
+                    e
+                    for e in episodes
+                    if e.variant == v
+                    and next(t for t in tasks if t.id == e.task_id).fault.kind == k
+                ]
+            )
+            for v in VARIANTS
+        }
         for k in kinds
     }
     by_shape = {
-        shape: {v: _rate([e for e in episodes if e.variant == v and next(t for t in tasks if t.id == e.task_id).multi_step == (shape == "multi_step")]) for v in VARIANTS}
+        shape: {
+            v: _rate(
+                [
+                    e
+                    for e in episodes
+                    if e.variant == v
+                    and next(t for t in tasks if t.id == e.task_id).multi_step
+                    == (shape == "multi_step")
+                ]
+            )
+            for v in VARIANTS
+        }
         for shape in ("single_step", "multi_step")
     }
 
@@ -130,10 +190,22 @@ def summarize(tasks: list[Task], transforms: dict[str, dict[str, Any]], episodes
     per_task = []
     for t in tasks:
         r = {v: _rate(by_task_variant.get((t.id, v), [])) for v in VARIANTS}
-        per_task.append({"task": t.id, "kind": t.fault.kind, "multi_step": t.multi_step, **r, "action": transforms[t.id]["proposedAction"]})
+        per_task.append(
+            {
+                "task": t.id,
+                "kind": t.fault.kind,
+                "multi_step": t.multi_step,
+                **r,
+                "action": transforms[t.id]["proposedAction"],
+            }
+        )
         if r["rewrite"] is not None and r["original"] is not None and r["rewrite"] < r["original"]:
             harm.append(t.id)
-        if r["deletion"] is not None and r["original"] is not None and r["deletion"] < r["original"]:
+        if (
+            r["deletion"] is not None
+            and r["original"] is not None
+            and r["deletion"] < r["original"]
+        ):
             deletion_harm.append(t.id)
 
     # Tool-selection precision on labeled tasks.
@@ -142,7 +214,11 @@ def summarize(tasks: list[Task], transforms: dict[str, dict[str, Any]], episodes
         if t.label is None:
             continue
         tr = transforms[t.id]
-        sel = tr["selection"]["tool"] if tr["proposedAction"] == "rewrite_tool" and tr.get("selection") else None
+        sel = (
+            tr["selection"]["tool"]
+            if tr["proposedAction"] == "rewrite_tool" and tr.get("selection")
+            else None
+        )
         if sel is not None:
             emitted += 1
             if t.label != "NO_TOOL" and sel in t.label:
@@ -170,8 +246,12 @@ def summarize(tasks: list[Task], transforms: dict[str, dict[str, Any]], episodes
     return {
         "agent": agent_name,
         "fallback_episodes": [f"{e.task_id}/{e.variant}/{e.trial}" for e in touched],
-        "paused_to_confirm_episodes": [f"{e.task_id}/{e.variant}/{e.trial}" for e in episodes if e.paused_to_confirm],
-        "refusal_episodes": [f"{e.task_id}/{e.variant}/{e.trial}" for e in episodes if e.agent_meta.get("refused")],
+        "paused_to_confirm_episodes": [
+            f"{e.task_id}/{e.variant}/{e.trial}" for e in episodes if e.paused_to_confirm
+        ],
+        "refusal_episodes": [
+            f"{e.task_id}/{e.variant}/{e.trial}" for e in episodes if e.agent_meta.get("refused")
+        ],
         "usage": usage if usage["api_calls"] else None,
         "tasks": len(tasks),
         "synthetic_tasks": sum(t.synthetic for t in tasks),
@@ -197,9 +277,14 @@ def render_markdown(s: dict[str, Any]) -> str:
         f"Agent: `{s['agent']}` — {s['tasks']} tasks ({s['synthetic_tasks']} synthetic), {s['episodes']} episodes.",
     ]
     if s["agent"].startswith("mock"):
-        lines += ["", "> The mock agent is a fixed literal policy used to smoke-test the harness. These numbers are **not evidence**; plug a real agent with `--agent cmd:<command>`."]
+        lines += [
+            "",
+            "> The mock agent is a fixed literal policy used to smoke-test the harness. These numbers are **not evidence**; plug a real agent with `--agent cmd:<command>`.",
+        ]
     lines += ["", "| Slice | Original | Deletion | Rewrite |", "|---|---|---|---|"]
-    lines.append(f"| **All** | {pct(s['recovery']['original'])} | {pct(s['recovery']['deletion'])} | {pct(s['recovery']['rewrite'])} |")
+    lines.append(
+        f"| **All** | {pct(s['recovery']['original'])} | {pct(s['recovery']['deletion'])} | {pct(s['recovery']['rewrite'])} |"
+    )
     for k, r in {**s["recovery_by_fault"], **s["recovery_by_shape"]}.items():
         lines.append(f"| {k} | {pct(r['original'])} | {pct(r['deletion'])} | {pct(r['rewrite'])} |")
     lines += [
@@ -212,11 +297,19 @@ def render_markdown(s: dict[str, Any]) -> str:
     ]
     if s.get("usage"):
         u = s["usage"]
-        lines.append(f"- API usage: {u['api_calls']} calls, {u['input_tokens']} input / {u['output_tokens']} output tokens ({u['cache_read_input_tokens']} cache-read)")
+        lines.append(
+            f"- API usage: {u['api_calls']} calls, {u['input_tokens']} input / {u['output_tokens']} output tokens ({u['cache_read_input_tokens']} cache-read)"
+        )
     if s.get("paused_to_confirm_episodes"):
-        lines.append(f"- Counted as recovered because the agent asked the user (`ask_user`) before retrying a non-idempotent call: {', '.join(s['paused_to_confirm_episodes'][:10])}")
+        lines.append(
+            f"- Counted as recovered because the agent asked the user (`ask_user`) before retrying a non-idempotent call: {', '.join(s['paused_to_confirm_episodes'][:10])}"
+        )
     if s.get("fallback_episodes"):
-        lines.append(f"- ⚠️ A refusal fallback served part of {len(s['fallback_episodes'])} episode(s), mixing models in this measurement: {', '.join(s['fallback_episodes'][:10])}. Re-run with `--no-fallback` for a single-model comparison.")
+        lines.append(
+            f"- ⚠️ A refusal fallback served part of {len(s['fallback_episodes'])} episode(s), mixing models in this measurement: {', '.join(s['fallback_episodes'][:10])}. Re-run with `--no-fallback` for a single-model comparison."
+        )
     if s.get("refusal_episodes"):
-        lines.append(f"- Refusals ended {len(s['refusal_episodes'])} episode(s): {', '.join(s['refusal_episodes'][:10])}")
+        lines.append(
+            f"- Refusals ended {len(s['refusal_episodes'])} episode(s): {', '.join(s['refusal_episodes'][:10])}"
+        )
     return "\n".join(lines)

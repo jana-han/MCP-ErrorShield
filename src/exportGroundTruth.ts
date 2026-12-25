@@ -60,8 +60,14 @@ const SECRET_RULES: Array<[RegExp, string]> = [
   [/\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g, "<redacted-key>"],
   [/\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g, "<redacted-key>"],
   [/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, "<redacted-jwt>"],
-  [/([?&](?:token|access_token|key|api_key|apikey|sig|signature|secret|password|code)=)[^&\s"'`)]+/gi, "$1<redacted>"],
-  [/\b((?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*)["']?[^\s"',;)]{6,}["']?/gi, "$1<redacted>"],
+  [
+    /([?&](?:token|access_token|key|api_key|apikey|sig|signature|secret|password|code)=)[^&\s"'`)]+/gi,
+    "$1<redacted>",
+  ],
+  [
+    /\b((?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*)["']?[^\s"',;)]{6,}["']?/gi,
+    "$1<redacted>",
+  ],
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "<email>"],
   [/(\/(?:Users|home)\/)[^/\s"'`]+/g, "$1<user>"],
   [/([A-Za-z]:\\Users\\)[^\\\s"'`]+/g, "$1<user>"],
@@ -123,7 +129,9 @@ export function exportGroundTruth(events: ShieldEvent[], opts: ExportOptions): E
 
   const detections = events.filter(
     (e): e is DetectionEvent =>
-      e.type === "detection" && (!opts.server || e.server === opts.server) && (!opts.since || e.ts >= opts.since),
+      e.type === "detection" &&
+      (!opts.server || e.server === opts.server) &&
+      (!opts.since || e.ts >= opts.since),
   );
   const fresh = new Map<string, ExportedCase & { snapshot?: string }>();
   let redactions = 0;
@@ -178,10 +186,20 @@ export function exportGroundTruth(events: ShieldEvent[], opts: ExportOptions): E
   }
 
   const all = [...existing, ...added];
-  const header = "// Unlabeled cases from observe mode. Label with docs/labeling-rubric.md; keep this file as exported.\n";
-  writeFileSync(casesPath, header + all.map((c) => JSON.stringify(c)).join("\n") + (all.length ? "\n" : ""));
-  const labelHeader = "// Copy to annotator-a.jsonl and annotator-b.jsonl; each annotator replaces null with a tool list or \"NO_TOOL\", alone.\n";
-  writeFileSync(labelsPath, labelHeader + all.map((c) => JSON.stringify({ id: c.id, label: null })).join("\n") + (all.length ? "\n" : ""));
+  const header =
+    "// Unlabeled cases from observe mode. Label with docs/labeling-rubric.md; keep this file as exported.\n";
+  writeFileSync(
+    casesPath,
+    header + all.map((c) => JSON.stringify(c)).join("\n") + (all.length ? "\n" : ""),
+  );
+  const labelHeader =
+    '// Copy to annotator-a.jsonl and annotator-b.jsonl; each annotator replaces null with a tool list or "NO_TOOL", alone.\n';
+  writeFileSync(
+    labelsPath,
+    labelHeader +
+      all.map((c) => JSON.stringify({ id: c.id, label: null })).join("\n") +
+      (all.length ? "\n" : ""),
+  );
   return {
     casesPath,
     labelsPath,

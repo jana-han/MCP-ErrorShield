@@ -1,7 +1,14 @@
 /** Append-only JSONL event log consumed by `report` and `funnel`. */
-import { appendFile, mkdirSync, readFileSync, existsSync } from "node:fs";
+import { appendFile, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
-import type { ErrorContext, HostAction, Mode, PatternCategory, ProposedAction, SignalScores } from "./types.js";
+import type {
+  ErrorContext,
+  HostAction,
+  Mode,
+  PatternCategory,
+  ProposedAction,
+  SignalScores,
+} from "./types.js";
 
 export const SWALLOW_WARNING =
   "This host may not surface `isError: true` errors to the model; rewriting may have no effect.";

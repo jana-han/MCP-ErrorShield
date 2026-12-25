@@ -2,7 +2,7 @@
 # Deletion is the safe default. Rewriting is opt-in and must beat deletion by >= 10pp in `verify`
 # before it should become anyone's default.
 
-mode: delete_only          # observe | delete_only | rewrite_high_confidence | rewrite_all
+mode: delete_only # observe | delete_only | rewrite_high_confidence | rewrite_all
 
 rollout:
   per_server: true
@@ -12,7 +12,7 @@ rollout:
   #   github: rewrite_high_confidence
   patterns: {}
   #   web_page: delete_only
-  rollback_command: "mcp-rewriter mode delete_only"   # informational
+  rollback_command: "mcp-rewriter mode delete_only" # informational
 
 tool_selection:
   weights:
@@ -21,11 +21,11 @@ tool_selection:
     error_context_match: 0.25
     schema_match: 0.10
     metadata_match: 0.10
-  min_confidence: 0.8       # below this → fall back to deletion (never a low-confidence rewrite)
-  high_confidence: 0.9      # rewrite_high_confidence threshold and the green badge
+  min_confidence: 0.8 # below this → fall back to deletion (never a low-confidence rewrite)
+  high_confidence: 0.9 # rewrite_high_confidence threshold and the green badge
   tie_margin: 0.05
-  tie_break: [error_context, name, fewer_params, list_order, delete]   # informational; fixed order in v1
-  borderline_floor: 0.7     # weak tool match band [0.7, 0.8) logged when a host-action pattern also matches
+  tie_break: [error_context, name, fewer_params, list_order, delete] # informational; fixed order in v1
+  borderline_floor: 0.7 # weak tool match band [0.7, 0.8) logged when a host-action pattern also matches
   schema_match:
     enabled: true
     downweight_if_noisy: 0.05
@@ -48,5 +48,5 @@ host_action_patterns:
 emit_meta: true
 
 host_swallowing:
-  known_hosts: []           # clientInfo.name values known to drop isError:true results
+  known_hosts: [] # clientInfo.name values known to drop isError:true results
   exit_window_ms: 2000

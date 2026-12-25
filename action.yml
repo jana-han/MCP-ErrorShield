@@ -20,7 +20,7 @@ inputs:
     required: false
     default: ""
   fail-on-findings:
-    description: "\"true\" to fail the step when any agent-hostile message is found. Default \"false\": report only."
+    description: '"true" to fail the step when any agent-hostile message is found. Default "false": report only.'
     required: false
     default: "false"
   report-path:

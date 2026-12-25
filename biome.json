@@ -6,12 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**",
-      "!**/*.md",
-      "!ground-truth",
-      "!verifier"
-    ]
+    "includes": ["**", "!**/*.md", "!ground-truth", "!verifier"]
   },
   "formatter": {
     "indentStyle": "space",
@@ -26,9 +21,7 @@
   },
   "overrides": [
     {
-      "includes": [
-        "src/detector.ts"
-      ],
+      "includes": ["src/detector.ts"],
       "linter": {
         "rules": {
           "suspicious": {

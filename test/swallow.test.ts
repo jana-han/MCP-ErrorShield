@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
+import { describe, expect, it } from "vitest";
 import { defaultConfig } from "../src/config.js";
 import type { ShieldEvent } from "../src/events.js";
 import { ShieldCore } from "../src/proxy.js";
@@ -11,19 +11,42 @@ function setup(knownHosts: string[] = []) {
   const events: ShieldEvent[] = [];
   const warnings: string[] = [];
   let t = 1_000;
-  const core = new ShieldCore({ server: "s", cfg, log: { write: (e: ShieldEvent) => events.push(e) } as never, warn: (m) => warnings.push(m), now: () => t });
+  const core = new ShieldCore({
+    server: "s",
+    cfg,
+    log: { write: (e: ShieldEvent) => events.push(e) } as never,
+    warn: (m) => warnings.push(m),
+    now: () => t,
+  });
   const advance = (ms: number) => (t += ms);
   const send = (msg: object) => core.fromClient(msg as JSONRPCMessage);
   const recv = (msg: object) => core.fromServer(msg as JSONRPCMessage);
-  send({ jsonrpc: "2.0", id: 1, method: "initialize", params: { clientInfo: { name: "foundry-like", version: "1" } } });
+  send({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "initialize",
+    params: { clientInfo: { name: "foundry-like", version: "1" } },
+  });
   send({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
   recv({ jsonrpc: "2.0", id: 2, result: { tools: GH_TOOLS } });
   return { core, events, warnings, advance, send, recv };
 }
 
 const errorCall = (s: ReturnType<typeof setup>, id: number) => {
-  s.send({ jsonrpc: "2.0", id, method: "tools/call", params: { name: "search_repositories", arguments: {} } });
-  return s.recv({ jsonrpc: "2.0", id, result: { isError: true, content: [{ type: "text", text: "Token expired, please run `gh auth refresh`." }] } }) as {
+  s.send({
+    jsonrpc: "2.0",
+    id,
+    method: "tools/call",
+    params: { name: "search_repositories", arguments: {} },
+  });
+  return s.recv({
+    jsonrpc: "2.0",
+    id,
+    result: {
+      isError: true,
+      content: [{ type: "text", text: "Token expired, please run `gh auth refresh`." }],
+    },
+  }) as {
     result: { content: Array<{ text: string }> };
   };
 };
@@ -54,7 +77,11 @@ describe("host-swallowing detection (AC-008)", () => {
   it("never rewrites JSON-RPC protocol errors", () => {
     const s = setup();
     s.send({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "x" } });
-    const msg = { jsonrpc: "2.0", id: 9, error: { code: -32602, message: "Run `npm install` first." } };
+    const msg = {
+      jsonrpc: "2.0",
+      id: 9,
+      error: { code: -32602, message: "Run `npm install` first." },
+    };
     expect(s.recv(msg)).toBe(msg);
   });
   it("uses the tool list captured from tools/list", () => {
