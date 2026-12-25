@@ -23,7 +23,11 @@ if (!["true", "false"].includes(failOn)) {
 const args = [cli, "scan", target];
 if (tools) args.push("--tools", tools);
 if (config) args.push("--config", config);
-const run = (format) => execFileSync(process.execPath, [...args, "--format", format], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const run = (format) =>
+  execFileSync(process.execPath, [...args, "--format", format], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
 
 const json = run("json");
 writeFileSync(reportPath, json);
@@ -35,14 +39,25 @@ const escData = (s) => String(s).replace(/%/g, "%25").replace(/\r/g, "%0D").repl
 const escProp = (s) => escData(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
 for (const f of findings) {
   const msg = `${f.categories.join(", ")}: an agent can't follow this. Suggested fix: ${f.suggestion}`;
-  console.log(`::warning file=${escProp(f.file)},line=${f.line},title=${escProp("Agent-hostile error message")}::${escData(msg)}`);
+  console.log(
+    `::warning file=${escProp(f.file)},line=${f.line},title=${escProp("Agent-hostile error message")}::${escData(msg)}`,
+  );
 }
 
-console.log(`Scanned ${result.filesScanned} files, ${result.literalsExamined} error strings: ${findings.length} agent-hostile.`);
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${run("md")}\n`);
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `findings=${findings.length}\nreport-path=${reportPath}\n`);
+console.log(
+  `Scanned ${result.filesScanned} files, ${result.literalsExamined} error strings: ${findings.length} agent-hostile.`,
+);
+if (process.env.GITHUB_STEP_SUMMARY)
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${run("md")}\n`);
+if (process.env.GITHUB_OUTPUT)
+  appendFileSync(
+    process.env.GITHUB_OUTPUT,
+    `findings=${findings.length}\nreport-path=${reportPath}\n`,
+  );
 
 if (failOn === "true" && findings.length > 0) {
-  console.log(`::error::MCP ErrorShield found ${findings.length} agent-hostile error message(s). See the job summary.`);
+  console.log(
+    `::error::MCP ErrorShield found ${findings.length} agent-hostile error message(s). See the job summary.`,
+  );
   process.exit(1);
 }

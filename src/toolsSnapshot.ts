@@ -19,7 +19,12 @@ export function snapshotName(server: string, tools: ToolDef[]): string {
 }
 
 /** Write the snapshot unless it exists. Fire-and-forget: never delays the tools/list response. */
-export function writeSnapshot(dir: string, name: string, tools: ToolDef[], onError?: (e: Error) => void): void {
+export function writeSnapshot(
+  dir: string,
+  name: string,
+  tools: ToolDef[],
+  onError?: (e: Error) => void,
+): void {
   const path = join(dir, name);
   if (existsSync(path)) return;
   try {
@@ -28,5 +33,5 @@ export function writeSnapshot(dir: string, name: string, tools: ToolDef[], onErr
     onError?.(e as Error);
     return;
   }
-  writeFile(path, JSON.stringify(tools, null, 2) + "\n", (e) => e && onError?.(e));
+  writeFile(path, `${JSON.stringify(tools, null, 2)}\n`, (e) => e && onError?.(e));
 }

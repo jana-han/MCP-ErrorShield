@@ -9,7 +9,7 @@
  */
 import type { Config } from "./config.js";
 import type { ShieldEvent } from "./events.js";
-import { summarizeServer, type Badge } from "./report.js";
+import { type Badge, summarizeServer } from "./report.js";
 import type { State } from "./state.js";
 
 const DAY = 86_400_000;
@@ -34,15 +34,24 @@ export interface FunnelResult {
   meetsTarget: boolean | null;
 }
 
-export function computeFunnel(events: ShieldEvent[], state: State, cfg: Config, now = new Date()): FunnelResult {
+export function computeFunnel(
+  events: ShieldEvent[],
+  state: State,
+  cfg: Config,
+  now = new Date(),
+): FunnelResult {
   const servers = [...new Set(events.map((e) => e.server))].sort();
   const rows: FunnelRow[] = [];
   for (const server of servers) {
-    const obs = events.filter((e) => e.server === server && "mode" in e && e.mode === "observe").map((e) => Date.parse(e.ts));
+    const obs = events
+      .filter((e) => e.server === server && "mode" in e && e.mode === "observe")
+      .map((e) => Date.parse(e.ts));
     if (!obs.length) continue;
     const start = Math.min(...obs);
     const enable = state.history
-      .filter((h) => h.mode && h.mode !== "observe" && (h.server === server || !h.server) && !h.category)
+      .filter(
+        (h) => h.mode && h.mode !== "observe" && (h.server === server || !h.server) && !h.category,
+      )
       .map((h) => ({ t: Date.parse(h.ts), mode: h.mode! }))
       .filter((h) => h.t >= start)
       .sort((a, b) => a.t - b.t)[0];
@@ -71,5 +80,13 @@ export function computeFunnel(events: ShieldEvent[], state: State, cfg: Config, 
   const badgeOk = rows.filter((r) => r.stage === "badge_ok" || r.stage === "enabled_14d").length;
   const enabled14d = rows.filter((r) => r.stage === "enabled_14d").length;
   const conversion = observed7d ? enabled14d / observed7d : null;
-  return { rows, observed7d, badgeOk, enabled14d, conversion, target: 0.3, meetsTarget: conversion === null ? null : conversion >= 0.3 };
+  return {
+    rows,
+    observed7d,
+    badgeOk,
+    enabled14d,
+    conversion,
+    target: 0.3,
+    meetsTarget: conversion === null ? null : conversion >= 0.3,
+  };
 }

@@ -16,10 +16,29 @@ import type { ErrorContext, Selection, SignalScores, ToolCandidate, ToolDef } fr
 
 /** Order doubles as the tie-break when two contexts match the same number of keywords. */
 export const CONTEXT_KEYWORDS: Array<[ErrorContext, RegExp[]]> = [
-  ["retry", [/\brate[\s_-]?limit(?:ed|s|ing)?\b/, /\b429\b/, /\btoo many requests\b/, /\btime[\s_-]?out\b|\btimed out\b/]],
+  [
+    "retry",
+    [
+      /\brate[\s_-]?limit(?:ed|s|ing)?\b/,
+      /\b429\b/,
+      /\btoo many requests\b/,
+      /\btime[\s_-]?out\b|\btimed out\b/,
+    ],
+  ],
   ["credential_set", [/\binvalid\b/, /\bmissing\b/, /\bcredentials?\b/, /\bapi[\s_-]?key\b/]],
-  ["auth_refresh", [/\bexpir(?:ed|es|y|ation)\b/, /\btokens?\b/, /\bsessions?\b/, /\brenew(?:al|ed)?\b/]],
-  ["setup", [/\bconfig\b|\bconfigured\b|\bconfiguration\b/, /\bconfigure\b/, /\bset[\s_-]?up\b/, /\binitiali[sz](?:e|ed|ation)\b/]],
+  [
+    "auth_refresh",
+    [/\bexpir(?:ed|es|y|ation)\b/, /\btokens?\b/, /\bsessions?\b/, /\brenew(?:al|ed)?\b/],
+  ],
+  [
+    "setup",
+    [
+      /\bconfig\b|\bconfigured\b|\bconfiguration\b/,
+      /\bconfigure\b/,
+      /\bset[\s_-]?up\b/,
+      /\binitiali[sz](?:e|ed|ation)\b/,
+    ],
+  ],
 ];
 
 /**
@@ -33,7 +52,10 @@ export function extractContext(
   const t = errorText.toLowerCase();
   let best: { context: ErrorContext | null; matched: string[] } = { context: null, matched: [] };
   for (const [ctx, patterns] of CONTEXT_KEYWORDS) {
-    const matched = [...patterns.map((p) => t.match(p)?.[0]).filter((m): m is string => !!m), ...(hints[ctx] ?? [])];
+    const matched = [
+      ...patterns.map((p) => t.match(p)?.[0]).filter((m): m is string => !!m),
+      ...(hints[ctx] ?? []),
+    ];
     if (matched.length > best.matched.length) best = { context: ctx, matched };
   }
   return best;
@@ -41,14 +63,43 @@ export function extractContext(
 
 /** Keywords that describe a tool able to perform the recovery for each context. */
 const RECOVERY_KEYWORDS: Record<Exclude<ErrorContext, "retry">, string[]> = {
-  auth_refresh: ["refresh", "renew", "reauthenticate", "re-authenticate", "token", "session", "login", "log in", "sign in", "authenticate"],
-  credential_set: ["credential", "credentials", "api key", "key", "token", "login", "log in", "sign in", "authenticate", "auth"],
+  auth_refresh: [
+    "refresh",
+    "renew",
+    "reauthenticate",
+    "re-authenticate",
+    "token",
+    "session",
+    "login",
+    "log in",
+    "sign in",
+    "authenticate",
+  ],
+  credential_set: [
+    "credential",
+    "credentials",
+    "api key",
+    "key",
+    "token",
+    "login",
+    "log in",
+    "sign in",
+    "authenticate",
+    "auth",
+  ],
   setup: ["setup", "set up", "configure", "configuration", "initialize", "init", "install"],
 };
 
 /** Canonical recovery tool names per context (name-match targets). */
 const CANONICAL_NAMES: Record<Exclude<ErrorContext, "retry">, string[]> = {
-  auth_refresh: ["refresh_token", "refresh", "refresh_auth", "refresh_session", "renew_token", "reauthenticate"],
+  auth_refresh: [
+    "refresh_token",
+    "refresh",
+    "refresh_auth",
+    "refresh_session",
+    "renew_token",
+    "reauthenticate",
+  ],
   credential_set: ["set_credentials", "set_api_key", "set_token", "authenticate", "login"],
   setup: ["setup", "configure", "initialize", "init"],
 };
@@ -56,7 +107,19 @@ const CANONICAL_NAMES: Record<Exclude<ErrorContext, "retry">, string[]> = {
 /** Parameter names each context implies (schema-match targets). */
 const IMPLIED_PARAMS: Record<Exclude<ErrorContext, "retry">, string[]> = {
   auth_refresh: ["refresh_token", "token", "session", "session_id"],
-  credential_set: ["api_key", "apikey", "key", "token", "credentials", "credential", "username", "password", "client_id", "client_secret", "secret"],
+  credential_set: [
+    "api_key",
+    "apikey",
+    "key",
+    "token",
+    "credentials",
+    "credential",
+    "username",
+    "password",
+    "client_id",
+    "client_secret",
+    "secret",
+  ],
   setup: ["config", "configuration", "settings", "path", "workspace", "project"],
 };
 
@@ -90,7 +153,8 @@ function normalizeName(name: string): string {
 }
 
 function synonymKey(token: string): string {
-  for (let i = 0; i < SYNONYM_GROUPS.length; i++) if (SYNONYM_GROUPS[i]!.includes(token)) return `#${i}`;
+  for (let i = 0; i < SYNONYM_GROUPS.length; i++)
+    if (SYNONYM_GROUPS[i]!.includes(token)) return `#${i}`;
   return token;
 }
 
@@ -127,7 +191,7 @@ export function nameMatch(toolName: string, targets: string[]): NameMatch {
     const t = normalizeName(raw);
     if (!t) continue;
     if (n === t) consider(1, `exact '${raw}'`);
-    else if (n.startsWith(t + "_") || n.endsWith("_" + t)) consider(0.8, `prefix/suffix '${raw}'`);
+    else if (n.startsWith(`${t}_`) || n.endsWith(`_${t}`)) consider(0.8, `prefix/suffix '${raw}'`);
     else if (nSyn === t.split("_").map(synonymKey).join("_")) consider(0.7, `synonym of '${raw}'`);
     else if (
       n.includes(t) ||
@@ -135,7 +199,10 @@ export function nameMatch(toolName: string, targets: string[]): NameMatch {
       t
         .split("_")
         .map(synonymKey)
-        .some((k) => k.startsWith("#") && nTokens.map(synonymKey).includes(k) && !["#3", "#4"].includes(k))
+        .some(
+          (k) =>
+            k.startsWith("#") && nTokens.map(synonymKey).includes(k) && !["#3", "#4"].includes(k),
+        )
     )
       consider(0.5, `substring/partial '${raw}'`);
   }
@@ -153,16 +220,24 @@ function descriptionMatch(tool: ToolDef, errorText: string): number {
 
 function contextMatch(tool: ToolDef, context: Exclude<ErrorContext, "retry">): number {
   const hay = ` ${(tool.description ?? "").toLowerCase()} ${normalizeName(tool.name).replace(/_/g, " ")} `;
-  const hits = RECOVERY_KEYWORDS[context].filter((k) => new RegExp(`\\b${escapeRe(k)}\\b`).test(hay));
+  const hits = RECOVERY_KEYWORDS[context].filter((k) =>
+    new RegExp(`\\b${escapeRe(k)}\\b`).test(hay),
+  );
   return round(Math.min(1, hits.length / 2));
 }
 
 function paramMatches(param: string, implied: string[]): boolean {
   const p = normalizeName(param);
-  return implied.some((i) => p === i || p.split("_").includes(i) || p.endsWith("_" + i) || p.startsWith(i + "_"));
+  return implied.some(
+    (i) => p === i || p.split("_").includes(i) || p.endsWith(`_${i}`) || p.startsWith(`${i}_`),
+  );
 }
 
-function schemaMatch(tool: ToolDef, context: Exclude<ErrorContext, "retry">, errorText: string): number {
+function schemaMatch(
+  tool: ToolDef,
+  context: Exclude<ErrorContext, "retry">,
+  errorText: string,
+): number {
   const required = tool.inputSchema?.required ?? [];
   const implied = [...IMPLIED_PARAMS[context]];
   // Any parameter name literally mentioned in the error text is implied too.
@@ -204,11 +279,19 @@ export interface SelectInput {
   contextHints?: Partial<Record<ErrorContext, string[]>>;
 }
 
-export function scoreTools(input: SelectInput, cfg: Config, context: ErrorContext): { candidates: ToolCandidate[]; why: Map<string, string> } {
+export function scoreTools(
+  input: SelectInput,
+  cfg: Config,
+  context: ErrorContext,
+): { candidates: ToolCandidate[]; why: Map<string, string> } {
   const w = effectiveWeights(cfg);
   const why = new Map<string, string>();
   const mentioned = input.tools
-    .filter((t) => t.name.length > 2 && new RegExp(`(?<![\\w-])${escapeRe(t.name)}(?![\\w-])`).test(input.errorText))
+    .filter(
+      (t) =>
+        t.name.length > 2 &&
+        new RegExp(`(?<![\\w-])${escapeRe(t.name)}(?![\\w-])`).test(input.errorText),
+    )
     .map((t) => t.name);
 
   const candidates = input.tools.map((tool, listIndex): ToolCandidate => {
@@ -216,7 +299,9 @@ export function scoreTools(input: SelectInput, cfg: Config, context: ErrorContex
     let signals: SignalScores;
     let nameWhy: string;
     if (context === "retry") {
-      const nm = isFailing ? { score: 1, why: "failing tool (call to repeat)" } : nameMatch(tool.name, mentioned);
+      const nm = isFailing
+        ? { score: 1, why: "failing tool (call to repeat)" }
+        : nameMatch(tool.name, mentioned);
       nameWhy = nm.why;
       signals = {
         name_match: nm.score,
@@ -233,7 +318,9 @@ export function scoreTools(input: SelectInput, cfg: Config, context: ErrorContex
         name_match: nm.score,
         description_match: descriptionMatch(tool, input.errorText),
         error_context_match: contextMatch(tool, context),
-        schema_match: cfg.tool_selection.schema_match.enabled ? schemaMatch(tool, context, input.errorText) : 0,
+        schema_match: cfg.tool_selection.schema_match.enabled
+          ? schemaMatch(tool, context, input.errorText)
+          : 0,
         metadata_match: metadataMatch(tool, context, isFailing),
       };
     }
@@ -245,7 +332,13 @@ export function scoreTools(input: SelectInput, cfg: Config, context: ErrorContex
         signals.metadata_match * w.metadata_match,
     );
     why.set(tool.name, nameWhy);
-    return { tool: tool.name, confidence, signals, requiredParams: tool.inputSchema?.required?.length ?? 0, listIndex };
+    return {
+      tool: tool.name,
+      confidence,
+      signals,
+      requiredParams: tool.inputSchema?.required?.length ?? 0,
+      listIndex,
+    };
   });
   return { candidates, why };
 }
@@ -266,8 +359,17 @@ export function selectTool(input: SelectInput, cfg: Config): Selection {
   const min = cfg.tool_selection.min_confidence;
   const rationale: string[] = [];
   if (!context) {
-    rationale.push("no error context matched (retry/credential_set/auth_refresh/setup) → no tool can be selected");
-    return { context: null, tool: null, confidence: 0, candidates: [], rationale, ambiguous: false };
+    rationale.push(
+      "no error context matched (retry/credential_set/auth_refresh/setup) → no tool can be selected",
+    );
+    return {
+      context: null,
+      tool: null,
+      confidence: 0,
+      candidates: [],
+      rationale,
+      ambiguous: false,
+    };
   }
   rationale.push(`context=${context} (matched: ${matched.join(", ")})`);
   if (!input.tools.length) {
@@ -282,7 +384,9 @@ export function selectTool(input: SelectInput, cfg: Config): Selection {
   const top = Math.max(...candidates.map((c) => c.confidence));
   const margin = cfg.tool_selection.tie_margin;
   const group = candidates.filter((c) => c.confidence >= top - margin - 1e-9);
-  const rest = candidates.filter((c) => c.confidence < top - margin - 1e-9).sort((a, b) => b.confidence - a.confidence || a.listIndex - b.listIndex);
+  const rest = candidates
+    .filter((c) => c.confidence < top - margin - 1e-9)
+    .sort((a, b) => b.confidence - a.confidence || a.listIndex - b.listIndex);
   const byRules = (a: ToolCandidate, b: ToolCandidate) =>
     b.signals.error_context_match - a.signals.error_context_match ||
     b.signals.name_match - a.signals.name_match ||
@@ -292,15 +396,28 @@ export function selectTool(input: SelectInput, cfg: Config): Selection {
   const best = ranked[0]!;
   const second = ranked[1];
 
-  rationale.push(`top: ${best.tool} ${best.confidence.toFixed(2)} [${fmtSignals(best)}; name: ${why.get(best.tool)}]`);
-  if (second) rationale.push(`runner-up: ${second.tool} ${second.confidence.toFixed(2)} [${fmtSignals(second)}]`);
+  rationale.push(
+    `top: ${best.tool} ${best.confidence.toFixed(2)} [${fmtSignals(best)}; name: ${why.get(best.tool)}]`,
+  );
+  if (second)
+    rationale.push(
+      `runner-up: ${second.tool} ${second.confidence.toFixed(2)} [${fmtSignals(second)}]`,
+    );
 
   let ambiguous = false;
   if (group.length > 1) {
     rationale.push(`tie group (within ${margin}): ${group.map((g) => g.tool).join(", ")}`);
-    if (second && group.includes(second) && byRules(best, second) === 0 && best.confidence >= min && second.confidence >= min) {
+    if (
+      second &&
+      group.includes(second) &&
+      byRules(best, second) === 0 &&
+      best.confidence >= min &&
+      second.confidence >= min
+    ) {
       ambiguous = true;
-      rationale.push("top two both ≥ threshold and tied after rules 1–3 → ambiguous, fall back to deletion (tie rule 5)");
+      rationale.push(
+        "top two both ≥ threshold and tied after rules 1–3 → ambiguous, fall back to deletion (tie rule 5)",
+      );
     }
   }
 

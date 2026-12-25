@@ -1,21 +1,58 @@
 import { describe, expect, it } from "vitest";
 import { detect } from "../src/detector.js";
 
-const cats = (t: string, toolNames: string[] = []) => detect(t, { toolNames }).detections.map((d) => d.category);
+const cats = (t: string, toolNames: string[] = []) =>
+  detect(t, { toolNames }).detections.map((d) => d.category);
 
 describe("detector (AC-001: four categories, binary confidence, ambiguous untouched)", () => {
   it.each([
-    ["Bad credentials. Run `gh auth login` to re-authenticate.", "terminal_command", "Bad credentials."],
-    ["Token expired, please run `gh auth refresh` and try again.", "terminal_command", "Token expired."],
+    [
+      "Bad credentials. Run `gh auth login` to re-authenticate.",
+      "terminal_command",
+      "Bad credentials.",
+    ],
+    [
+      "Token expired, please run `gh auth refresh` and try again.",
+      "terminal_command",
+      "Token expired.",
+    ],
     ["Missing dependency. Run npm install foo first.", "terminal_command", "Missing dependency."],
-    ["GITHUB_TOKEN environment variable is not set. Set GITHUB_TOKEN in your claude_desktop_config.json.", "config_change", "GITHUB_TOKEN environment variable is not set."],
-    ["Missing credentials. Set DB_API_KEY in your .env file.", "config_change", "Missing credentials."],
-    ["Unauthorized. Update your MCP configuration with a valid key.", "config_change", "Unauthorized."],
-    ["Invalid API key. Get a new key at https://example.com/settings/keys.", "web_page", "Invalid API key."],
-    ["Missing credentials (see https://example.com/docs/auth).", "web_page", "Missing credentials."],
+    [
+      "GITHUB_TOKEN environment variable is not set. Set GITHUB_TOKEN in your claude_desktop_config.json.",
+      "config_change",
+      "GITHUB_TOKEN environment variable is not set.",
+    ],
+    [
+      "Missing credentials. Set DB_API_KEY in your .env file.",
+      "config_change",
+      "Missing credentials.",
+    ],
+    [
+      "Unauthorized. Update your MCP configuration with a valid key.",
+      "config_change",
+      "Unauthorized.",
+    ],
+    [
+      "Invalid API key. Get a new key at https://example.com/settings/keys.",
+      "web_page",
+      "Invalid API key.",
+    ],
+    [
+      "Missing credentials (see https://example.com/docs/auth).",
+      "web_page",
+      "Missing credentials.",
+    ],
     ["Access denied. Go to the developer portal to enable the API.", "web_page", "Access denied."],
-    ["Invalid API key. Generate a new one in the developer portal: https://example.com/keys", "web_page", "Invalid API key."],
-    ["API rate limit exceeded. Please try again in 60 seconds.", "bare_wait", "API rate limit exceeded."],
+    [
+      "Invalid API key. Generate a new one in the developer portal: https://example.com/keys",
+      "web_page",
+      "Invalid API key.",
+    ],
+    [
+      "API rate limit exceeded. Please try again in 60 seconds.",
+      "bare_wait",
+      "API rate limit exceeded.",
+    ],
     ["Too many requests; wait before retrying.", "bare_wait", "Too many requests."],
   ])("%s", (text, category, remainder) => {
     const r = detect(text);
@@ -61,8 +98,12 @@ describe("detector (AC-001: four categories, binary confidence, ambiguous untouc
   });
 
   it("a wait that names a server tool is not bare", () => {
-    expect(cats("Rate limited. Wait, then call search_repositories again.", ["search_repositories"])).toEqual([]);
-    expect(cats("Rate limited. Wait before retrying.", ["search_repositories"])).toEqual(["bare_wait"]);
+    expect(
+      cats("Rate limited. Wait, then call search_repositories again.", ["search_repositories"]),
+    ).toEqual([]);
+    expect(cats("Rate limited. Wait before retrying.", ["search_repositories"])).toEqual([
+      "bare_wait",
+    ]);
   });
 
   it("attaches a leading conditional clause to the step", () => {
@@ -72,8 +113,12 @@ describe("detector (AC-001: four categories, binary confidence, ambiguous untouc
   });
 
   it("keeps multi-sentence diagnostics and dotted filenames intact", () => {
-    const r = detect("Request failed (HTTP 401). The token in ~/.config/app/config.json was rejected. Please edit your config file and restart.");
-    expect(r.remainder).toBe("Request failed (HTTP 401). The token in ~/.config/app/config.json was rejected.");
+    const r = detect(
+      "Request failed (HTTP 401). The token in ~/.config/app/config.json was rejected. Please edit your config file and restart.",
+    );
+    expect(r.remainder).toBe(
+      "Request failed (HTTP 401). The token in ~/.config/app/config.json was rejected.",
+    );
   });
 
   it("is deterministic", () => {

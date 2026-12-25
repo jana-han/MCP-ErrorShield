@@ -4,16 +4,48 @@
  * Extracts string literals that sit in an error context (throw/raise/Error(/isError/…), runs the
  * same detector the proxy uses, and ranks the findings with a suggested fix at source.
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, type Stats, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import type { Config } from "./config.js";
 import { transform } from "./rewriter.js";
 import type { PatternCategory, ToolDef, TransformResult } from "./types.js";
 
-const EXTS = new Set([".ts", ".tsx", ".js", ".mjs", ".cjs", ".py", ".go", ".rs", ".java", ".kt", ".rb", ".cs", ".php", ".swift"]);
-const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "out", "vendor", "target", "__pycache__", ".venv", "venv", "coverage", ".next", "testdata", "__tests__", "__mocks__"]);
+const EXTS = new Set([
+  ".ts",
+  ".tsx",
+  ".js",
+  ".mjs",
+  ".cjs",
+  ".py",
+  ".go",
+  ".rs",
+  ".java",
+  ".kt",
+  ".rb",
+  ".cs",
+  ".php",
+  ".swift",
+]);
+const SKIP_DIRS = new Set([
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  "out",
+  "vendor",
+  "target",
+  "__pycache__",
+  ".venv",
+  "venv",
+  "coverage",
+  ".next",
+  "testdata",
+  "__tests__",
+  "__mocks__",
+]);
 // Test files in any supported language: foo.test.ts, foo.spec.mjs, foo.d.ts, foo_test.go, test_foo.py, foo_test.py, FooTest.java
-const TEST_FILE = /(?:\.(?:test|spec)\.[cm]?[jt]sx?|\.d\.[cm]?ts|_test\.(?:go|py|rb)|_spec\.rb|(?:Test|Tests)\.(?:java|kt|cs|swift))$|^test_[^/]*\.py$/;
+const TEST_FILE =
+  /(?:\.(?:test|spec)\.[cm]?[jt]sx?|\.d\.[cm]?ts|_test\.(?:go|py|rb)|_spec\.rb|(?:Test|Tests)\.(?:java|kt|cs|swift))$|^test_[^/]*\.py$/;
 const ERROR_CONTEXT =
   /\b(?:throw|raise|reject|panic|bail!?|anyhow!?|errors?\.New|fmt\.Errorf|Error|Exception|isError|is_error|McpError|ToolError|err(?:or)?Message|error_message|fail(?:ed|ure)?|abort)\b/i;
 // Match every string literal, short ones too, so quotes pair up correctly: with a minimum length here,
@@ -43,7 +75,12 @@ export interface ScanResult {
   byCategory: Record<string, number>;
 }
 
-const CATEGORY_WEIGHT: Record<PatternCategory, number> = { terminal_command: 3, config_change: 3, web_page: 2, bare_wait: 2 };
+const CATEGORY_WEIGHT: Record<PatternCategory, number> = {
+  terminal_command: 3,
+  config_change: 3,
+  web_page: 2,
+  bare_wait: 2,
+};
 
 function* walk(dir: string): Generator<string> {
   let entries: string[];
@@ -55,7 +92,7 @@ function* walk(dir: string): Generator<string> {
   for (const name of entries.sort()) {
     if (SKIP_DIRS.has(name) || name.startsWith(".")) continue;
     const p = join(dir, name);
-    let st;
+    let st: Stats;
     try {
       st = statSync(p);
     } catch {
@@ -115,7 +152,8 @@ export function scanPath(root: string, cfg: Config, tools: ToolDef[] = []): Scan
   }
   findings.sort((a, b) => b.score - a.score || a.file.localeCompare(b.file) || a.line - b.line);
   const byCategory: Record<string, number> = {};
-  for (const f of findings) for (const c of new Set(f.categories)) byCategory[c] = (byCategory[c] ?? 0) + 1;
+  for (const f of findings)
+    for (const c of new Set(f.categories)) byCategory[c] = (byCategory[c] ?? 0) + 1;
   return { root, filesScanned: files.length, literalsExamined: literals, findings, byCategory };
 }
 
@@ -134,7 +172,9 @@ export function renderScanMarkdown(r: ScanResult): string {
   ];
   const esc = (s: string) => s.replace(/\|/g, "\\|");
   r.findings.forEach((f, i) => {
-    out.push(`| ${i + 1} | \`${f.file}:${f.line}\` | ${[...new Set(f.categories)].join(", ")} | ${esc(f.text)} | ${esc(f.suggestion)} |`);
+    out.push(
+      `| ${i + 1} | \`${f.file}:${f.line}\` | ${[...new Set(f.categories)].join(", ")} | ${esc(f.text)} | ${esc(f.suggestion)} |`,
+    );
   });
   return out.join("\n");
 }

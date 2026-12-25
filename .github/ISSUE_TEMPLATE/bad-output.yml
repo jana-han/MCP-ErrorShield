@@ -1,0 +1,61 @@
+name: An error ErrorShield handled badly
+description: A tool error that ErrorShield deleted, rewrote or left alone when it should not have.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Real error text from real MCP servers is the most useful report there is. **Remove tokens,
+        keys and personal data first.** For a security problem, use SECURITY.md instead.
+  - type: input
+    id: server
+    attributes:
+      label: MCP server
+      description: Name and version, or a link to its repository.
+      placeholder: "@modelcontextprotocol/server-github 2025.4.8"
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Failing tool
+      placeholder: search_repositories
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [observe, delete_only, rewrite_high_confidence, rewrite_all]
+    validations:
+      required: true
+  - type: textarea
+    id: original
+    attributes:
+      label: Original error text
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What ErrorShield produced
+      description: From the proxy, `mcp-rewriter report`, or `mcp-rewriter transform`.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should have produced, and why
+    validations:
+      required: true
+  - type: checkboxes
+    id: harm
+    attributes:
+      label: Harm
+      options:
+        - label: The output made the agent do worse than the original text would have (a false rewrite).
+  - type: input
+    id: version
+    attributes:
+      label: ErrorShield version
+      description: "`npm ls -g mcp-errorshield`, or the commit you installed from."

@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,10 @@ describe("scan (US-006)", () => {
   it("finds and ranks agent-hostile error literals in source, ignoring non-error strings", () => {
     const d = mkdtempSync(join(tmpdir(), "scan-"));
     mkdirSync(join(d, "node_modules"));
-    writeFileSync(join(d, "node_modules", "dep.js"), 'throw new Error("Run `npm install foo` first.");');
+    writeFileSync(
+      join(d, "node_modules", "dep.js"),
+      'throw new Error("Run `npm install foo` first.");',
+    );
     writeFileSync(
       join(d, "server.ts"),
       [
@@ -22,7 +25,10 @@ describe("scan (US-006)", () => {
         'raise ValueError("Repository not found for this owner")',
       ].join("\n"),
     );
-    writeFileSync(join(d, "tool.py"), 'raise RuntimeError(f"Missing key. Set {name}_API_KEY in your .env file.")\n');
+    writeFileSync(
+      join(d, "tool.py"),
+      'raise RuntimeError(f"Missing key. Set {name}_API_KEY in your .env file.")\n',
+    );
     const r = scanPath(d, cfg);
     expect(r.findings.map((f) => f.line)).toEqual([2, 1, 3]);
     expect(r.findings[0]!.categories).toContain("terminal_command");
@@ -53,20 +59,33 @@ describe("scan: string pairing", () => {
 describe("scan: test files", () => {
   it("skips test files and test data in every supported language", () => {
     const d = mkdtempSync(join(tmpdir(), "scan-tests-"));
-    const hostile = 'throw new Error("Token expired. Please run `gh auth login` and try again.");\n';
-    for (const f of ["a_test.go", "test_a.py", "a_test.py", "a.test.mjs", "a.spec.cjs", "ATest.java"]) writeFileSync(join(d, f), hostile);
+    const hostile =
+      'throw new Error("Token expired. Please run `gh auth login` and try again.");\n';
+    for (const f of [
+      "a_test.go",
+      "test_a.py",
+      "a_test.py",
+      "a.test.mjs",
+      "a.spec.cjs",
+      "ATest.java",
+    ])
+      writeFileSync(join(d, f), hostile);
     for (const dir of ["testdata", "__tests__", "__mocks__"]) {
       mkdirSync(join(d, dir));
       writeFileSync(join(d, dir, "x.ts"), hostile);
     }
     writeFileSync(join(d, "server.go"), hostile);
-    expect(scanPath(d, cfg).findings.map((f) => f.file.split(/[\\/]/).pop())).toEqual(["server.go"]);
+    expect(scanPath(d, cfg).findings.map((f) => f.file.split(/[\\/]/).pop())).toEqual([
+      "server.go",
+    ]);
   });
 });
 
 describe("eval-selector (AC-010 tooling)", () => {
   it("scores the synthetic seed set and tracks schema-match flips", () => {
-    const cases = loadGroundTruth(new URL("../ground-truth/seed.synthetic.jsonl", import.meta.url).pathname);
+    const cases = loadGroundTruth(
+      new URL("../ground-truth/seed.synthetic.jsonl", import.meta.url).pathname,
+    );
     expect(cases.length).toBe(12);
     const r = evaluate(cases, cfg);
     expect(r.precision).not.toBeNull();
@@ -76,7 +95,18 @@ describe("eval-selector (AC-010 tooling)", () => {
   });
   it("counts a tool emitted on a NO_TOOL case as a false rewrite", () => {
     const r = evaluate(
-      [{ id: "x", error_text: "Token expired. Run `gh auth refresh`.", failing_tool: "q", tools: [{ name: "q" }, { name: "refresh_token", description: "Refresh the expired token" }], label: "NO_TOOL" }],
+      [
+        {
+          id: "x",
+          error_text: "Token expired. Run `gh auth refresh`.",
+          failing_tool: "q",
+          tools: [
+            { name: "q" },
+            { name: "refresh_token", description: "Refresh the expired token" },
+          ],
+          label: "NO_TOOL",
+        },
+      ],
       cfg,
     );
     expect(r.counts.false_tool).toBe(1);

@@ -34,7 +34,10 @@ describe("state & rollback (US-002)", () => {
     c.rollout.servers.github = "rewrite_all";
     expect(resolveMode("github", c, readState(p), "rewrite_all").mode).toBe("rewrite_all");
     setMode("delete_only", {}, p);
-    expect(resolveMode("github", c, readState(p), "rewrite_all")).toMatchObject({ mode: "delete_only", source: "state:global" });
+    expect(resolveMode("github", c, readState(p), "rewrite_all")).toMatchObject({
+      mode: "delete_only",
+      source: "state:global",
+    });
     setMode("rewrite_high_confidence", { server: "github" }, p);
     expect(resolveMode("github", c, readState(p)).mode).toBe("rewrite_high_confidence");
     setMode("delete_only", { server: "github", category: "web_page" }, p);
@@ -44,7 +47,9 @@ describe("state & rollback (US-002)", () => {
     expect(readState(p).history).toHaveLength(4);
   });
   it("--category without --server is rejected", () => {
-    expect(() => setMode("delete_only", { category: "web_page" }, join(tmp(), "s.json"))).toThrow(/requires --server/);
+    expect(() => setMode("delete_only", { category: "web_page" }, join(tmp(), "s.json"))).toThrow(
+      /requires --server/,
+    );
   });
 });
 
@@ -87,7 +92,14 @@ describe("badges (US-001, AC-007)", () => {
   it("deletion-only patterns with no tool in play do not lower the badge", () => {
     const events: ShieldEvent[] = [
       ev({}),
-      ev({ categories: ["bare_wait"], context: null, proposedAction: "delete", selectedTool: null, topCandidate: null, confidence: 0 }),
+      ev({
+        categories: ["bare_wait"],
+        context: null,
+        proposedAction: "delete",
+        selectedTool: null,
+        topCandidate: null,
+        confidence: 0,
+      }),
     ];
     const s = summarizeServer("github", events, cfg);
     expect(s.badge).toBe("green");
@@ -95,13 +107,32 @@ describe("badges (US-001, AC-007)", () => {
     expect(s.recommendation).toBe("rewrite_high_confidence");
   });
   it("a near-miss candidate makes the server red and recommends delete_only", () => {
-    const s = summarizeServer("github", [ev({}), ev({ proposedAction: "delete", selectedTool: null, confidence: 0.74 })], cfg);
+    const s = summarizeServer(
+      "github",
+      [ev({}), ev({ proposedAction: "delete", selectedTool: null, confidence: 0.74 })],
+      cfg,
+    );
     expect(s.badge).toBe("red");
     expect(s.recommendation).toBe("delete_only");
     expect(renderMarkdown([s])).toContain("🔴 red");
   });
   it("surfaces host-swallowing warnings without claiming effectiveness", () => {
-    const s = summarizeServer("github", [ev({}), { type: "warning", ts: "2026-12-01T00:00:01Z", server: "github", kind: "host_swallowing", reason: "x", message: "This host may not surface `isError: true` errors to the model; rewriting may have no effect." }], cfg);
+    const s = summarizeServer(
+      "github",
+      [
+        ev({}),
+        {
+          type: "warning",
+          ts: "2026-12-01T00:00:01Z",
+          server: "github",
+          kind: "host_swallowing",
+          reason: "x",
+          message:
+            "This host may not surface `isError: true` errors to the model; rewriting may have no effect.",
+        },
+      ],
+      cfg,
+    );
     expect(s.warnings).toHaveLength(1);
     expect(s.recommendationText).toMatch(/may have no effect/);
   });
@@ -114,11 +145,26 @@ describe("observe → enable funnel (AC-012)", () => {
       ev({ server: "a", ts: "2026-11-09T00:00:00Z" }),
       ev({ server: "b", ts: "2026-11-01T00:00:00Z" }),
       ev({ server: "b", ts: "2026-11-10T00:00:00Z" }),
-      ev({ server: "c", ts: "2026-11-01T00:00:00Z", confidence: 0.7, proposedAction: "delete", selectedTool: null }),
-      ev({ server: "c", ts: "2026-11-10T00:00:00Z", confidence: 0.7, proposedAction: "delete", selectedTool: null }),
+      ev({
+        server: "c",
+        ts: "2026-11-01T00:00:00Z",
+        confidence: 0.7,
+        proposedAction: "delete",
+        selectedTool: null,
+      }),
+      ev({
+        server: "c",
+        ts: "2026-11-10T00:00:00Z",
+        confidence: 0.7,
+        proposedAction: "delete",
+        selectedTool: null,
+      }),
       ev({ server: "d", ts: "2026-12-15T00:00:00Z" }),
     ];
-    const state = { servers: {}, history: [{ ts: "2026-11-10T00:00:00Z", mode: "delete_only" as const, server: "a" }] };
+    const state = {
+      servers: {},
+      history: [{ ts: "2026-11-10T00:00:00Z", mode: "delete_only" as const, server: "a" }],
+    };
     const f = computeFunnel(events, state, cfg, new Date("2026-12-19T00:00:00Z"));
     const by = Object.fromEntries(f.rows.map((r) => [r.server, r.stage]));
     expect(by).toEqual({ a: "enabled_14d", b: "badge_ok", c: "observed_7d", d: "observing" });

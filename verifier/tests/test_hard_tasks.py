@@ -1,4 +1,5 @@
 """The harder task set: real error text and real tool lists, checked for consistency."""
+
 import json
 import sys
 import unittest
@@ -15,7 +16,9 @@ GROUND_TRUTH = HERE.parent.parent / "ground-truth" / "real.candidates.jsonl"
 
 
 def candidates():
-    lines = (l for l in GROUND_TRUTH.read_text().splitlines() if l.strip() and not l.startswith("//"))
+    lines = (
+        s for s in GROUND_TRUTH.read_text().splitlines() if s.strip() and not s.startswith("//")
+    )
     return {d["id"]: d for d in map(json.loads, lines)}
 
 
@@ -31,7 +34,11 @@ class HardTasksTest(unittest.TestCase):
             names = {tool["name"] for tool in t.tools}
             self.assertGreater(len(names), 0, t.id)
             for call in t.goal:
-                self.assertIn(call.tool, names, f"{t.id}: goal tool {call.tool} is not in the server's tool list")
+                self.assertIn(
+                    call.tool,
+                    names,
+                    f"{t.id}: goal tool {call.tool} is not in the server's tool list",
+                )
             self.assertEqual(t.fault.tool, t.goal[t.fault.at_step].tool, t.id)
 
     def test_error_text_is_the_real_candidate_verbatim(self):
@@ -48,7 +55,11 @@ class HardTasksTest(unittest.TestCase):
 
     def test_host_action_accepts_any_listed_escalation(self):
         t = next(t for t in self.tasks if t.id == "supabase-unauthorized")
-        for action, ok in (("set_environment", True), ("reauthenticate", True), ("restart_server", False)):
+        for action, ok in (
+            ("set_environment", True),
+            ("reauthenticate", True),
+            ("restart_server", False),
+        ):
             env = SimEnv(t, t.fault.error_text)
             env.escalated = action
             self.assertEqual(env.success(), ok, action)

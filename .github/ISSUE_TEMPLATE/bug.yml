@@ -1,0 +1,28 @@
+name: Bug
+description: The proxy, CLI, scan, GitHub Action or verifier does not work as documented.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the command or client config, and any error output. Remove secrets first.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ErrorShield version
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Node version, OS and MCP client
+      placeholder: Node 22.12, macOS 15, Claude Desktop

@@ -109,23 +109,35 @@ const RULES: Rule[] = [
   {
     id: "T1:code-span-command",
     category: "terminal_command",
-    test: (c, ctx) => codeSpans(c, ctx).some((s) => new RegExp(`^(?:\\$\\s*)?(?:${CLI_BINARIES})(?:\\s|$)`, "i").test(s.trim()) || /^\$\s+\S/.test(s.trim())),
+    test: (c, ctx) =>
+      codeSpans(c, ctx).some(
+        (s) =>
+          new RegExp(`^(?:\\$\\s*)?(?:${CLI_BINARIES})(?:\\s|$)`, "i").test(s.trim()) ||
+          /^\$\s+\S/.test(s.trim()),
+      ),
   },
   {
     id: "T2:run-command",
     category: "terminal_command",
     test: (c) =>
-      new RegExp(`\\b(?:run|running|execute|type)\\s+(?:the\\s+(?:following\\s+)?(?:command\\s+)?|this\\s+command\\s+)?["']?(?:${CLI_BINARIES})\\b`, "i").test(c),
+      new RegExp(
+        `\\b(?:run|running|execute|type)\\s+(?:the\\s+(?:following\\s+)?(?:command\\s+)?|this\\s+command\\s+)?["']?(?:${CLI_BINARIES})\\b`,
+        "i",
+      ).test(c),
   },
   {
     id: "T3:terminal-reference",
     category: "terminal_command",
-    test: (c) => /\b(?:in|from|using|with)\s+(?:your|the|a)\s+(?:terminal|shell|command[\s-]line|console\s+window|cli)\b/i.test(c),
+    test: (c) =>
+      /\b(?:in|from|using|with)\s+(?:your|the|a)\s+(?:terminal|shell|command[\s-]line|console\s+window|cli)\b/i.test(
+        c,
+      ),
   },
   {
     id: "T4:package-install",
     category: "terminal_command",
-    test: (c) => /\b(?:npm|pip|pip3|brew|apt(?:-get)?|cargo|gem|go)\s+(?:install|i|add|get)\b/i.test(c),
+    test: (c) =>
+      /\b(?:npm|pip|pip3|brew|apt(?:-get)?|cargo|gem|go)\s+(?:install|i|add|get)\b/i.test(c),
   },
   // ---- config_change ----------------------------------------------------
   {
@@ -139,12 +151,18 @@ const RULES: Rule[] = [
   {
     id: "C2:set-env-var-name",
     category: "config_change",
-    test: (c) => /\b(?:set|export|add|provide|define|configure|specify|supply)\b[^.]*?\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/.test(c),
+    test: (c) =>
+      /\b(?:set|export|add|provide|define|configure|specify|supply)\b[^.]*?\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/.test(
+        c,
+      ),
   },
   {
     id: "C3:update-your-config",
     category: "config_change",
-    test: (c) => /\b(?:update|check|edit|fix|review|modify)\s+(?:your|the)\s+(?:mcp\s+)?(?:config|configuration|settings|credentials\s+file)\b/i.test(c),
+    test: (c) =>
+      /\b(?:update|check|edit|fix|review|modify)\s+(?:your|the)\s+(?:mcp\s+)?(?:config|configuration|settings|credentials\s+file)\b/i.test(
+        c,
+      ),
   },
   // ---- web_page ---------------------------------------------------------
   {
@@ -155,7 +173,8 @@ const RULES: Rule[] = [
   {
     id: "W2:browser",
     category: "web_page",
-    test: (c) => /\b(?:in|via|from|using|with|through)\s+(?:your|the|a)\s+(?:web\s+)?browser\b/i.test(c),
+    test: (c) =>
+      /\b(?:in|via|from|using|with|through)\s+(?:your|the|a)\s+(?:web\s+)?browser\b/i.test(c),
   },
   {
     id: "W3:named-web-page",
@@ -177,8 +196,9 @@ const RULES: Rule[] = [
       // The verb must read as an instruction ("Retry the request.", "Wait a moment"), not a description
       // ("retry then follows the happy sequence", "retry ignores errorPath", "(retry/credential_set/…)").
       return (
-        /^(?:please\s+)?(?:wait|retry|try\s+again|try\s+later|back\s*off)\b(?=\s*(?:$|[.!,;:)]|(?:later|again|in|after|shortly|soon|the|this|that|it|your|a\s+(?:moment|bit|few|minute|second)|until|before|once|now|or|and|by|if|when|for\s+(?:\d+|a\b|an\b|some))\b))/i.test(lead) &&
-        !/\b(?:with|using|via|after\s+\w+ing|once\s+you)\b/i.test(lead)
+        /^(?:please\s+)?(?:wait|retry|try\s+again|try\s+later|back\s*off)\b(?=\s*(?:$|[.!,;:)]|(?:later|again|in|after|shortly|soon|the|this|that|it|your|a\s+(?:moment|bit|few|minute|second)|until|before|once|now|or|and|by|if|when|for\s+(?:\d+|a\b|an\b|some))\b))/i.test(
+          lead,
+        ) && !/\b(?:with|using|via|after\s+\w+ing|once\s+you)\b/i.test(lead)
       );
     },
   },
@@ -202,7 +222,9 @@ function escapeRe(s: string): string {
 
 export function mentionsTool(text: string, toolNames: string[]): boolean {
   const restored = restore(text);
-  return toolNames.some((n) => n.length > 2 && new RegExp(`(?<![\\w-])${escapeRe(n)}(?![\\w-])`).test(restored));
+  return toolNames.some(
+    (n) => n.length > 2 && new RegExp(`(?<![\\w-])${escapeRe(n)}(?![\\w-])`).test(restored),
+  );
 }
 
 let currentUrls: string[] = [];
@@ -223,7 +245,7 @@ function protect(text: string): string {
 
 function restore(text: string): string {
   return text
-    .replace(/\u0000C(\d+)\u0000/g, (_m, i: string) => "`" + (currentCodeSpans[Number(i)] ?? "") + "`")
+    .replace(/\u0000C(\d+)\u0000/g, (_m, i: string) => `\`${currentCodeSpans[Number(i)] ?? ""}\``)
     .replace(/\u0000U(\d+)\u0000/g, (_m, i: string) => currentUrls[Number(i)] ?? "");
 }
 
@@ -248,7 +270,9 @@ function splitClauses(sentence: string): string[] {
 }
 
 function stripLead(clause: string): string {
-  return clause.replace(/^[\s(\["'*•\-–—>]+/, "").replace(/^(?:error|note|hint|tip|fix|solution|suggestion|action)\s*:\s*/i, "");
+  return clause
+    .replace(/^[\s(["'*•\-–—>]+/, "")
+    .replace(/^(?:error|note|hint|tip|fix|solution|suggestion|action)\s*:\s*/i, "");
 }
 
 function isDirective(clause: string): boolean {
@@ -257,7 +281,9 @@ function isDirective(clause: string): boolean {
 
 /** A clause like "Please try again later." or "Retry after 30 seconds." counts as a directive even mid-sentence. */
 function isBareWaitPhrase(clause: string): boolean {
-  return /\b(?:please\s+)?(?:try\s+again\s+(?:later|in|after|shortly|soon)|retry\s+(?:later|after|in|shortly)|wait\s+(?:before|a\s+(?:few|moment|bit|minute|second)|\d+|for\s+(?:\d+|a\b|an\b|some|the\s+(?:rate|limit|quota|cooldown))|until|and)|try\s+later)\b/i.test(clause);
+  return /\b(?:please\s+)?(?:try\s+again\s+(?:later|in|after|shortly|soon)|retry\s+(?:later|after|in|shortly)|wait\s+(?:before|a\s+(?:few|moment|bit|minute|second)|\d+|for\s+(?:\d+|a\b|an\b|some|the\s+(?:rate|limit|quota|cooldown))|until|and)|try\s+later)\b/i.test(
+    clause,
+  );
 }
 
 function matchRules(clause: string, ctx: RuleContext): Rule | null {
@@ -295,7 +321,12 @@ export function detect(text: string, opts: DetectOptions = {}): DetectResult {
   const withoutParens = protectedText.replace(parenRe, (full, inner: string) => {
     const rule = matchRules(inner, ctx);
     if (rule) {
-      detections.push({ category: rule.category, confidence: 1, span: restore(full).trim(), rule: rule.id });
+      detections.push({
+        category: rule.category,
+        confidence: 1,
+        span: restore(full).trim(),
+        rule: rule.id,
+      });
       return "";
     }
     return full;
@@ -308,17 +339,28 @@ export function detect(text: string, opts: DetectOptions = {}): DetectResult {
     // Attach a leading subordinate clause to the step that follows it.
     const remove = isStep.map((r) => r !== null);
     for (let i = 0; i < clauses.length - 1; i++) {
-      if (!remove[i] && remove[i + 1] && SUBORDINATE_START.test(stripLead(clauses[i]!))) remove[i] = true;
+      if (!remove[i] && remove[i + 1] && SUBORDINATE_START.test(stripLead(clauses[i]!)))
+        remove[i] = true;
     }
     // Trailing purpose clauses after a step ("Run `x`, then retry") belong to the step.
     for (let i = 1; i < clauses.length; i++) {
-      if (!remove[i] && remove[i - 1] && /^(?:\s*)(?:then|and|or|to|so\s+that)\b/i.test(clauses[i]!)) remove[i] = true;
+      if (
+        !remove[i] &&
+        remove[i - 1] &&
+        /^(?:\s*)(?:then|and|or|to|so\s+that)\b/i.test(clauses[i]!)
+      )
+        remove[i] = true;
     }
     let buffer = "";
     let pendingRule: Rule | null = null;
     const flush = () => {
       if (buffer && pendingRule) {
-        detections.push({ category: pendingRule.category, confidence: 1, span: restore(buffer).trim(), rule: pendingRule.id });
+        detections.push({
+          category: pendingRule.category,
+          confidence: 1,
+          span: restore(buffer).trim(),
+          rule: pendingRule.id,
+        });
       }
       buffer = "";
       pendingRule = null;
@@ -330,7 +372,11 @@ export function detect(text: string, opts: DetectOptions = {}): DetectResult {
         pendingRule = pendingRule ?? isStep[i] ?? null;
         if (!pendingRule) {
           // subordinate clause: look ahead for the rule that triggered it
-          for (let j = i + 1; j < clauses.length && remove[j]; j++) if (isStep[j]) { pendingRule = isStep[j]!; break; }
+          for (let j = i + 1; j < clauses.length && remove[j]; j++)
+            if (isStep[j]) {
+              pendingRule = isStep[j]!;
+              break;
+            }
         }
       } else {
         flush();
@@ -348,7 +394,10 @@ export function detect(text: string, opts: DetectOptions = {}): DetectResult {
 
 /** Clean up punctuation left behind by deletions. */
 export function tidy(s: string): string {
-  let t = s.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n");
+  let t = s
+    .replace(/[ \t]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n");
   t = t.replace(/\s+([.,;:!?])/g, "$1");
   t = t.replace(/[,;:\u2013\u2014-]+\s*$/gm, ".");
   t = t.replace(/([,;:])\s*\./g, ".");

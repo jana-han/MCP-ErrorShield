@@ -32,7 +32,8 @@ export function matchHostAction(text: string, cfg: Config): HostActionMatch | nu
   let best: (HostActionMatch & { index: number }) | null = null;
   for (const p of cfg.host_action_patterns) {
     const m = compile(p.pattern).exec(text);
-    if (m && (best === null || m.index < best.index)) best = { action: p.action, matched: m[0], index: m.index };
+    if (m && (best === null || m.index < best.index))
+      best = { action: p.action, matched: m[0], index: m.index };
   }
   return best ? { action: best.action, matched: best.matched } : null;
 }

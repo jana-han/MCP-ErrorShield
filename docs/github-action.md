@@ -30,7 +30,7 @@ jobs:
 
       - name: Scan for agent-hostile error messages
         id: errorshield
-        uses: jana-han/MCP-ErrorShield@main
+        uses: jana-han/MCP-ErrorShield@v0.1.0
         with:
           path: src                 # where your server's source lives
           fail-on-findings: "false" # "true" to fail the check when anything is found
@@ -79,5 +79,6 @@ proxy in `observe` mode and read `mcp-rewriter report` (see the [README](../READ
 
 ## Versions
 
-`@main` always runs the latest code. Once versioned releases exist, pin a tag such as `@v1` instead,
-so a change here can't break your CI unexpectedly.
+Pin a release tag such as `@v0.1.0`, so a change here can't break your CI unexpectedly. The tags are
+listed under [Releases](https://github.com/jana-han/MCP-ErrorShield/releases). `@main` runs the
+latest code, and may change at any time.

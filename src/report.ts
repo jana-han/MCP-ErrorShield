@@ -50,7 +50,11 @@ export interface ServerSummary {
 }
 
 function toolInPlay(e: DetectionEvent, cfg: Config): boolean {
-  return e.proposedAction === "rewrite_tool" || e.ambiguous || (e.topCandidate !== null && e.confidence >= cfg.tool_selection.borderline_floor);
+  return (
+    e.proposedAction === "rewrite_tool" ||
+    e.ambiguous ||
+    (e.topCandidate !== null && e.confidence >= cfg.tool_selection.borderline_floor)
+  );
 }
 
 function percentile(xs: number[], p: number): number {
@@ -67,7 +71,9 @@ export function badgeFor(confidences: number[], ambiguous: boolean, cfg: Config)
 }
 
 export function summarizeServer(server: string, events: ShieldEvent[], cfg: Config): ServerSummary {
-  const det = events.filter((e): e is DetectionEvent => e.type === "detection" && e.server === server);
+  const det = events.filter(
+    (e): e is DetectionEvent => e.type === "detection" && e.server === server,
+  );
   const warnings = [
     ...new Set(
       events
@@ -96,10 +102,19 @@ export function summarizeServer(server: string, events: ShieldEvent[], cfg: Conf
         count: evs.length,
         proposed,
         confidence: inPlay.length ? Math.min(...inPlay.map((e) => e.confidence)) : null,
-        tools: [...new Set(inPlay.map((e) => e.selectedTool ?? e.topCandidate).filter((t): t is string => !!t))],
+        tools: [
+          ...new Set(
+            inPlay.map((e) => e.selectedTool ?? e.topCandidate).filter((t): t is string => !!t),
+          ),
+        ],
         ambiguous: evs.filter((e) => e.ambiguous).length,
         borderline: evs.filter((e) => e.borderline).length,
-        example: { original: ex.original, deleted: ex.deleted, rewritten: ex.rewritten, tool: ex.tool },
+        example: {
+          original: ex.original,
+          deleted: ex.deleted,
+          rewritten: ex.rewritten,
+          tool: ex.tool,
+        },
       };
     })
     .sort((a, b) => b.count - a.count);
@@ -107,7 +122,9 @@ export function summarizeServer(server: string, events: ShieldEvent[], cfg: Conf
   const toolConf = patterns.map((p) => p.confidence).filter((c): c is number => c !== null);
   const anyAmbiguous = patterns.some((p) => p.ambiguous > 0);
   const badge = badgeFor(toolConf, anyAmbiguous, cfg);
-  const aggregate = toolConf.length ? Math.round((toolConf.reduce((a, b) => a + b, 0) / toolConf.length) * 1000) / 1000 : null;
+  const aggregate = toolConf.length
+    ? Math.round((toolConf.reduce((a, b) => a + b, 0) / toolConf.length) * 1000) / 1000
+    : null;
 
   let recommendation: Mode;
   let recommendationText: string;
@@ -120,14 +137,16 @@ export function summarizeServer(server: string, events: ShieldEvent[], cfg: Conf
       "Safe to enable: every tool reference scored ≥ 0.9. Start with rewrite_high_confidence; delete_only remains the conservative choice until `verify` shows rewrite beats deletion by ≥ 10pp.";
   } else if (badge === "green") {
     recommendation = "delete_only";
-    recommendationText = "Safe to enable delete_only: no pattern needs a tool reference (deletion / host-action only).";
+    recommendationText =
+      "Safe to enable delete_only: no pattern needs a tool reference (deletion / host-action only).";
   } else if (badge === "yellow") {
     recommendation = "delete_only";
     recommendationText =
       "Safe to enable delete_only. rewrite_high_confidence is acceptable: patterns scoring 0.8–0.9 will be deleted rather than rewritten.";
   } else {
     recommendation = "delete_only";
-    recommendationText = "Enable delete_only only. Tool selection is uncertain for this server (near-miss or ambiguous candidates) — do not enable rewriting.";
+    recommendationText =
+      "Enable delete_only only. Tool selection is uncertain for this server (near-miss or ambiguous candidates) — do not enable rewriting.";
   }
   if (warnings.length) recommendationText += ` Warning: ${SWALLOW_WARNING}`;
 
@@ -153,7 +172,9 @@ export function summarizeServer(server: string, events: ShieldEvent[], cfg: Conf
 }
 
 export function summarizeAll(events: ShieldEvent[], cfg: Config, server?: string): ServerSummary[] {
-  const servers = [...new Set(events.map((e) => e.server))].filter((s) => !server || s === server).sort();
+  const servers = [...new Set(events.map((e) => e.server))]
+    .filter((s) => !server || s === server)
+    .sort();
   return servers.map((s) => summarizeServer(s, events, cfg));
 }
 
@@ -165,8 +186,12 @@ function md(s: string): string {
 
 export function renderMarkdown(summaries: ServerSummary[]): string {
   const lines: string[] = ["# MCP-ErrorShield observe report", ""];
-  if (!summaries.length) return lines.concat("No events recorded yet. Run the proxy with `--mode observe`.").join("\n");
-  lines.push("| Server | Detections | Badge | Aggregate tool confidence | Recommended mode |", "|---|---|---|---|---|");
+  if (!summaries.length)
+    return lines.concat("No events recorded yet. Run the proxy with `--mode observe`.").join("\n");
+  lines.push(
+    "| Server | Detections | Badge | Aggregate tool confidence | Recommended mode |",
+    "|---|---|---|---|---|",
+  );
   for (const s of summaries) {
     lines.push(
       `| ${s.server} | ${s.detections} | ${BADGE_ICON[s.badge]} | ${s.aggregateConfidence?.toFixed(2) ?? "n/a (no tool in play)"} | \`${s.recommendation}\` |`,
@@ -174,9 +199,15 @@ export function renderMarkdown(summaries: ServerSummary[]): string {
   }
   for (const s of summaries) {
     lines.push("", `## ${s.server} — ${BADGE_ICON[s.badge]}`, "", s.recommendationText, "");
-    lines.push(`Latency overhead: median ${s.medianLatencyMs.toFixed(2)} ms, p95 ${s.p95LatencyMs.toFixed(2)} ms.`, "");
+    lines.push(
+      `Latency overhead: median ${s.medianLatencyMs.toFixed(2)} ms, p95 ${s.p95LatencyMs.toFixed(2)} ms.`,
+      "",
+    );
     for (const w of s.warnings) lines.push(`> ⚠️ ${w}`, "");
-    lines.push("| Pattern | Count | Proposed actions | Tool confidence | Tools | Example (original → deleted → rewritten) |", "|---|---|---|---|---|---|");
+    lines.push(
+      "| Pattern | Count | Proposed actions | Tool confidence | Tools | Example (original → deleted → rewritten) |",
+      "|---|---|---|---|---|---|",
+    );
     for (const p of s.patterns) {
       const acts = Object.entries(p.proposed)
         .map(([k, v]) => `${k}×${v}`)
@@ -188,7 +219,9 @@ export function renderMarkdown(summaries: ServerSummary[]): string {
     if (s.borderlineCases.length) {
       lines.push("", "### Borderline cases (weak tool match + host-action pattern)", "");
       for (const b of s.borderlineCases.slice(0, 20)) {
-        lines.push(`- \`${b.tool}\`: tool ${b.topCandidate} @ ${b.confidence.toFixed(2)} vs host action ${b.hostAction} — "${md(b.original)}"`);
+        lines.push(
+          `- \`${b.tool}\`: tool ${b.topCandidate} @ ${b.confidence.toFixed(2)} vs host action ${b.hostAction} — "${md(b.original)}"`,
+        );
       }
     }
   }

@@ -1,4 +1,5 @@
 """Task format (BFCL-style single-step and multi-step tasks with an injected tool error)."""
+
 from __future__ import annotations
 
 import json
@@ -41,7 +42,9 @@ class Task:
     tools: list[dict[str, Any]]
     goal: list[Call]
     fault: Fault
-    label: list[str] | str | None = None  # tool-selection ground truth: list of acceptable tools or "NO_TOOL"
+    label: list[str] | str | None = (
+        None  # tool-selection ground truth: list of acceptable tools or "NO_TOOL"
+    )
     synthetic: bool = True
 
     @property
@@ -59,7 +62,9 @@ def load_tasks(path: str | Path) -> list[Task]:
         if tools is None:
             ref = t["tools_ref"]
             if ref not in tools_cache:
-                tools_cache[ref] = raw.get("toolsets", {}).get(ref) or json.loads((base / ref).read_text())
+                tools_cache[ref] = raw.get("toolsets", {}).get(ref) or json.loads(
+                    (base / ref).read_text()
+                )
             tools = tools_cache[ref]
         tasks.append(
             Task(

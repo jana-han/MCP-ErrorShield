@@ -8,9 +8,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent))
 
+from errorshield_verify.agents import MockAgent  # noqa: E402
 from errorshield_verify.kappa import cohens_kappa  # noqa: E402
 from errorshield_verify.runner import run_all, summarize  # noqa: E402
-from errorshield_verify.agents import MockAgent  # noqa: E402
 from errorshield_verify.tasks import load_tasks  # noqa: E402
 from errorshield_verify.transform import transform_tasks  # noqa: E402
 
@@ -37,8 +37,14 @@ class KappaTest(unittest.TestCase):
 
         d = Path(tempfile.mkdtemp())
         head = "// copied from observed.labels-template.jsonl\n"
-        (d / "a.jsonl").write_text(head + '{"id": "s-001", "label": ["t"]}\n{"id": "s-002", "label": null}\n{"id": "s-003", "label": "NO_TOOL"}\n')
-        (d / "b.jsonl").write_text(head + '{"id": "s-001", "label": ["t"]}\n{"id": "s-002", "label": "NO_TOOL"}\n{"id": "s-003", "label": "NO_TOOL"}\n')
+        (d / "a.jsonl").write_text(
+            head
+            + '{"id": "s-001", "label": ["t"]}\n{"id": "s-002", "label": null}\n{"id": "s-003", "label": "NO_TOOL"}\n'
+        )
+        (d / "b.jsonl").write_text(
+            head
+            + '{"id": "s-001", "label": ["t"]}\n{"id": "s-002", "label": "NO_TOOL"}\n{"id": "s-003", "label": "NO_TOOL"}\n'
+        )
         r = kappa_from_files(d / "a.jsonl", d / "b.jsonl")
         # s-002 is not labeled by annotator a: skipped, never read as NO_TOOL agreement
         self.assertEqual((r["cases"], r["unlabeled"], r["kappa"]), (2, 1, 1.0))
@@ -48,9 +54,22 @@ class KappaTest(unittest.TestCase):
 
         d = Path(tempfile.mkdtemp())
         for name in ("a.jsonl", "b.jsonl"):
-            (d / name).write_text('{"id": "s-001", "label": null}\n{"id": "s-002", "label": null}\n')
-        r = subprocess.run([sys.executable, "-m", "errorshield_verify", "kappa", str(d / "a.jsonl"), str(d / "b.jsonl")],
-                           capture_output=True, text=True, cwd=Path(__file__).resolve().parents[1])
+            (d / name).write_text(
+                '{"id": "s-001", "label": null}\n{"id": "s-002", "label": null}\n'
+            )
+        r = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "errorshield_verify",
+                "kappa",
+                str(d / "a.jsonl"),
+                str(d / "b.jsonl"),
+            ],
+            capture_output=True,
+            text=True,
+            cwd=Path(__file__).resolve().parents[1],
+        )
         self.assertEqual(r.returncode, 2)
         self.assertIn("no case is labeled in both files yet (2 still null", r.stderr)
         self.assertNotIn("Traceback", r.stderr)
@@ -67,7 +86,9 @@ class HarnessTest(unittest.TestCase):
         tr = self.transforms["auth-expired-terminal-single"]
         self.assertEqual(tr["deleted"], "Token expired.")
         self.assertIn("refresh_token", tr["rewritten"])
-        self.assertIn("[HOST_ACTION: reauthenticate]", self.transforms["oauth-host-action"]["rewritten"])
+        self.assertIn(
+            "[HOST_ACTION: reauthenticate]", self.transforms["oauth-host-action"]["rewritten"]
+        )
 
     def test_summary_shape_and_pivot_rule(self):
         eps = run_all(self.tasks, self.transforms, MockAgent())
@@ -80,7 +101,13 @@ class HarnessTest(unittest.TestCase):
             self.assertEqual(s["recommended_default"], "delete_only")
 
     def test_cli_runs(self):
-        out = subprocess.run([sys.executable, "-m", "errorshield_verify", "run", str(TASKS), "--format", "json"], cwd=HERE.parent, capture_output=True, text=True, check=True)
+        out = subprocess.run(
+            [sys.executable, "-m", "errorshield_verify", "run", str(TASKS), "--format", "json"],
+            cwd=HERE.parent,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
         self.assertIn("recovery", json.loads(out.stdout))
 
 

@@ -15,9 +15,21 @@ import type { Config } from "./config.js";
 import { detect } from "./detector.js";
 import { hostActionSignal, matchHostAction } from "./hostActions.js";
 import { selectTool } from "./selector.js";
-import type { Mode, PatternCategory, ProposedAction, Selection, ToolDef, TransformResult } from "./types.js";
+import type {
+  Mode,
+  PatternCategory,
+  ProposedAction,
+  Selection,
+  ToolDef,
+  TransformResult,
+} from "./types.js";
 
-const MODE_RANK: Record<Mode, number> = { observe: 0, delete_only: 1, rewrite_high_confidence: 2, rewrite_all: 3 };
+const MODE_RANK: Record<Mode, number> = {
+  observe: 0,
+  delete_only: 1,
+  rewrite_high_confidence: 2,
+  rewrite_all: 3,
+};
 
 export interface TransformInput {
   errorText: string;
@@ -30,15 +42,24 @@ export interface TransformInput {
 }
 
 function extractDelay(text: string): string | null {
-  const m = text.match(/\b(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|secs?|seconds?|m|mins?|minutes?)\b/i);
+  const m = text.match(
+    /\b(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|secs?|seconds?|m|mins?|minutes?)\b/i,
+  );
   return m ? `${m[1]} ${m[2]}` : null;
 }
 
-function retrySentence(tool: ToolDef | undefined, name: string, delay: string | null): { text: string; safety: string } {
+function retrySentence(
+  tool: ToolDef | undefined,
+  name: string,
+  delay: string | null,
+): { text: string; safety: string } {
   const a = tool?.annotations;
   const wait = delay ? ` The server suggested waiting ${delay}.` : "";
   if (a?.readOnlyHint === true || a?.idempotentHint === true) {
-    return { text: `Retry by calling \`${name}\` again with the same arguments.${wait}`, safety: "idempotent/read-only → retry instruction" };
+    return {
+      text: `Retry by calling \`${name}\` again with the same arguments.${wait}`,
+      safety: "idempotent/read-only → retry instruction",
+    };
   }
   if (a && (a.idempotentHint === false || a.destructiveHint === true)) {
     return {
@@ -87,26 +108,48 @@ export function transform(input: TransformInput, cfg: Config): TransformResult {
     if (m && MODE_RANK[m] < MODE_RANK[mode]) mode = m;
   }
 
-  const deleted = remainder || (failingTool ? `The call to \`${failingTool}\` failed.` : "The tool call failed.");
+  const deleted =
+    remainder || (failingTool ? `The call to \`${failingTool}\` failed.` : "The tool call failed.");
 
-  const contextHints = confident.some((d) => d.category === "bare_wait") ? { retry: ["<bare-wait step>"] } : {};
+  const contextHints = confident.some((d) => d.category === "bare_wait")
+    ? { retry: ["<bare-wait step>"] }
+    : {};
   let selection: Selection = selectTool({ errorText, failingTool, tools, contextHints }, cfg);
   const selectedDef = selection.tool ? tools.find((t) => t.name === selection.tool) : undefined;
   if (selectedDef?.annotations?.destructiveHint === true && selection.context !== "retry") {
     safety.push(`selected tool ${selectedDef.name} is destructive → excluded from rewrite`);
-    selection = { ...selection, tool: null, rationale: [...selection.rationale, "destructive tool excluded (AC-005)"] };
+    selection = {
+      ...selection,
+      tool: null,
+      rationale: [...selection.rationale, "destructive tool excluded (AC-005)"],
+    };
   }
 
   const host = matchHostAction(errorText, cfg);
   // A retry of the same call can't perform a step only the host can (sign in, set a variable, run a
   // command). When the message pairs such a step with the retry, the host action goes first.
   const humanStep = confident.some((d) => d.category !== "bare_wait");
-  if (host && humanStep && selection.tool && selection.context === "retry" && selection.tool === failingTool) {
-    safety.push(`retrying \`${failingTool}\` cannot do the human step the message asks for → host action ${host.action}`);
-    selection = { ...selection, tool: null, rationale: [...selection.rationale, `plain retry superseded by host action ${host.action}`] };
+  if (
+    host &&
+    humanStep &&
+    selection.tool &&
+    selection.context === "retry" &&
+    selection.tool === failingTool
+  ) {
+    safety.push(
+      `retrying \`${failingTool}\` cannot do the human step the message asks for → host action ${host.action}`,
+    );
+    selection = {
+      ...selection,
+      tool: null,
+      rationale: [...selection.rationale, `plain retry superseded by host action ${host.action}`],
+    };
   }
   const min = cfg.tool_selection.min_confidence;
-  const borderline = !!host && selection.confidence >= cfg.tool_selection.borderline_floor && selection.confidence < min;
+  const borderline =
+    !!host &&
+    selection.confidence >= cfg.tool_selection.borderline_floor &&
+    selection.confidence < min;
 
   let proposed: ProposedAction;
   let rewritten: string;
@@ -120,7 +163,9 @@ export function transform(input: TransformInput, cfg: Config): TransformResult {
     } else {
       const failingDef = failingTool ? tools.find((t) => t.name === failingTool) : undefined;
       const then =
-        failingTool && failingTool !== selection.tool && isSafeToRepeat(failingDef) ? `, then retry \`${failingTool}\`` : "";
+        failingTool && failingTool !== selection.tool && isSafeToRepeat(failingDef)
+          ? `, then retry \`${failingTool}\``
+          : "";
       rewritten = `${deleted} To recover, call the \`${selection.tool}\` tool${then}.`;
     }
   } else if (host) {
@@ -143,10 +188,15 @@ export function transform(input: TransformInput, cfg: Config): TransformResult {
       output = deleted;
       break;
     case "rewrite_high_confidence":
-      if (proposed === "rewrite_tool" && selection.confidence < cfg.tool_selection.high_confidence) {
+      if (
+        proposed === "rewrite_tool" &&
+        selection.confidence < cfg.tool_selection.high_confidence
+      ) {
         applied = "delete";
         output = deleted;
-        safety.push(`confidence ${selection.confidence.toFixed(2)} < high_confidence ${cfg.tool_selection.high_confidence} → deleted`);
+        safety.push(
+          `confidence ${selection.confidence.toFixed(2)} < high_confidence ${cfg.tool_selection.high_confidence} → deleted`,
+        );
       } else {
         applied = proposed;
         output = rewritten;

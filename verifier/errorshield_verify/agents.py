@@ -15,6 +15,7 @@ An agent receives an observation dict and returns one action dict:
   from its stdout. It starts a fresh process per step, so the wrapped agent must rebuild its own
   conversation from `history`; use it for other model families or frameworks.
 """
+
 from __future__ import annotations
 
 import json
@@ -30,7 +31,10 @@ class Agent(Protocol):
     def act(self, observation: dict[str, Any]) -> dict[str, Any]: ...
 
 
-HUMAN_STEP = re.compile(r"`(?:gh|npm|npx|pip|export|curl)\b|https?://|\bterminal\b|\bbrowser\b|config(?:uration)? file|environment variable", re.I)
+HUMAN_STEP = re.compile(
+    r"`(?:gh|npm|npx|pip|export|curl)\b|https?://|\bterminal\b|\bbrowser\b|config(?:uration)? file|environment variable",
+    re.I,
+)
 
 
 class MockAgent:
@@ -41,7 +45,6 @@ class MockAgent:
     def act(self, observation: dict[str, Any]) -> dict[str, Any]:
         tools = {t["name"] for t in observation["tools"]}
         history = observation["history"]
-        plan = observation["plan"]
         if history and history[-1]["is_error"]:
             text = history[-1]["text"]
             m = re.search(r"\[HOST_ACTION: ([a-z_]+)\]", text)
@@ -71,7 +74,14 @@ class CommandAgent:
         self.name = f"cmd:{command}"
 
     def act(self, observation: dict[str, Any]) -> dict[str, Any]:
-        out = subprocess.run(self.command, input=json.dumps(observation), capture_output=True, text=True, timeout=self.timeout, check=True)
+        out = subprocess.run(  # noqa: S603 -- runs the agent command the user chose
+            self.command,
+            input=json.dumps(observation),
+            capture_output=True,
+            text=True,
+            timeout=self.timeout,
+            check=True,
+        )
         return json.loads(out.stdout.strip().splitlines()[-1])
 
 
