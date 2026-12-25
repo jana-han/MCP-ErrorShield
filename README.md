@@ -1,5 +1,8 @@
 # MCP-ErrorShield
 
+[![CI](https://github.com/jana-han/MCP-ErrorShield/actions/workflows/ci.yml/badge.svg)](https://github.com/jana-han/MCP-ErrorShield/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 ![Demo: two MCP tool errors before and after ErrorShield](docs/demo.gif)
 
 *Shown in `rewrite_all` mode, which is opt-in. The default mode only removes the human-only step.*
@@ -98,7 +101,7 @@ If you maintain an MCP server, this is the fastest way to find error text worth 
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: jana-han/MCP-ErrorShield@main
+- uses: jana-han/MCP-ErrorShield@v0.1.0   # or a newer release tag
   with:
     path: src                    # your server's source
     fail-on-findings: "false"    # "true" to make it a required check
@@ -137,6 +140,21 @@ for every option (`mcp-rewriter init-config` writes a copy).
    Successful results and protocol-level errors are never touched.
 
 Details: [tool selection and host actions](docs/spec-interpretations.md).
+
+### Use it as a library
+
+The detector, tool selector and rewriter are exported, so you can transform error text in your own
+client or gateway without running the proxy:
+
+```js
+import { defaultConfig, transform } from "mcp-errorshield";
+
+const r = transform({ errorText, failingTool, tools, mode: "delete_only" }, defaultConfig());
+r.output; // the text to show the model
+```
+
+`tools` is the server's `tools/list` result. A runnable version is in
+[`examples/transform.mjs`](examples/transform.mjs).
 
 ## Commands
 
@@ -186,24 +204,29 @@ The test tools need Node 20.19+ or 22.12+.
 
 ```bash
 git clone https://github.com/jana-han/MCP-ErrorShield.git && cd MCP-ErrorShield
-npm ci                                      # also builds
-npm test                                    # TypeScript tests
-cd verifier && python3 -m pytest -q tests   # Python harness tests, no network
+npm ci                  # also builds
+npm run check           # types, lint and format (Biome)
+npm test                # TypeScript tests
+npm run test:verifier   # Python harness tests, no network
 ```
+
+More, including the Python lint, in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```
 src/            proxy, detector, tool selector, rewriter, report, scan, CLI (TypeScript)
 test/           unit and end-to-end tests, with a fixture MCP server
 verifier/       Python harness behind `verify`, plus synthetic sample tasks
 ground-truth/   format and tooling for labeled tool-selection examples
-docs/           design notes, labeling rubric, verification guide
+docs/           design notes, labeling rubric, verification guide, releasing
+examples/       using ErrorShield as a library
 config/         example configuration
 ```
 
 ## Contributing
 
 Issues and pull requests are welcome, especially **real error messages from MCP servers** that
-ErrorShield handles badly. Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a security
+ErrorShield handles badly. Start with [CONTRIBUTING.md](CONTRIBUTING.md). What's planned is in
+[ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). To report a security
 problem privately, see [SECURITY.md](SECURITY.md).
 
 ## License

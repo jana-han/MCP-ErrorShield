@@ -30,12 +30,15 @@ pip install -e 'verifier[claude]' pytest   # [claude] only if you will run the l
 These are what CI runs on every push and pull request:
 
 ```bash
+npm run check                              # types, lint and format (Biome)
+npm run check:verifier                     # Python lint and format (Ruff; pip install ruff)
 npm test                                   # TypeScript tests (builds first)
 npm run test:verifier                      # Python harness tests, no network
 cd verifier && python -m errorshield_verify run tasks/sample_tasks.json --fail-on-harm
 ```
 
-`npm run typecheck` checks types without writing `dist/`.
+`npm run format` fixes formatting and import order in both languages. CI also runs the tests on
+Node 20, 22 and 24 and Python 3.10 to 3.14, and checks that the packed tarball installs and runs.
 
 If `npm test` fails with "Cannot find native binding", your Node is older than 20.19: npm warns
 `EBADENGINE` during install and skips the test bundler's native build. Upgrade Node and run `npm ci`
@@ -55,6 +58,8 @@ after a run, re-score the saved episodes with `rescore` and report both numbers.
 3. Make sure the checks above pass.
 4. Open a pull request that says what changed, why, and how you tested it. For changes to detection,
    selection or scoring, include the harness report before and after.
+5. Add a line to the "Unreleased" section of [CHANGELOG.md](CHANGELOG.md) if users will notice the
+   change. A change to a default is a breaking change: say so.
 
 ## Reporting bugs
 
