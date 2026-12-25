@@ -37,26 +37,56 @@ The call to `search_repositories` failed. [HOST_ACTION: reauthenticate]         
 - Fail-open: if anything goes wrong inside ErrorShield, the original message passes through.
 - Start in `observe` mode, read the report, then turn it on per server. One command rolls back.
 
-## Quick start
+**Contents:** [Try it](#try-it-in-a-minute) · [Use it with your servers](#use-it-with-your-servers) ·
+[Modes](#modes) · [How it works](#how-it-works) · [More ways to use it](#more-ways-to-use-it) ·
+[Commands](#commands) · [Troubleshooting](#troubleshooting) ·
+[Does rewriting help?](#does-rewriting-actually-help) · [Develop](#develop)
+
+## Try it in a minute
 
 You need **Node 20+**.
 
-### 1. Install
-
 ```bash
-npm install -g github:jana-han/MCP-ErrorShield
+npm install -g github:jana-han/MCP-ErrorShield   # builds it and adds the `mcp-rewriter` command
+mcp-rewriter demo
 ```
 
-This builds the package and puts the `mcp-rewriter` command on your PATH. Check it with
-`mcp-rewriter --help`.
+`demo` starts a sample MCP server whose errors are written for a person, sends each one through the
+real proxy in three modes, and prints what your client would receive. It needs no config and leaves
+nothing behind:
 
-### 2. Put it in front of a server
+```text
+search_repositories(query: "expired")  — a terminal command
+  observe      Token expired, please run `gh auth refresh` and try again.
+  delete_only  Token expired.
+  rewrite_all  Token expired. To recover, call the `refresh_token` tool, then retry `search_repositories`.
 
-Wrap the server's normal command with `mcp-rewriter proxy … --`. Start in `observe` mode: nothing
-changes yet, ErrorShield only records what it *would* do.
+search_repositories(query: "oauth")  — a step only the person can do
+  observe      Please re-authenticate via OAuth in your browser.
+  delete_only  The call to `search_repositories` failed.
+  rewrite_all  The call to `search_repositories` failed. [HOST_ACTION: reauthenticate]
+```
 
-**Claude Desktop** (`claude_desktop_config.json`), **Cursor** (`.cursor/mcp.json`) and most other
-clients use the same shape:
+To watch a real agent handle these errors, add the sample server to your client, wrapped by
+ErrorShield. In Claude Code:
+
+```bash
+claude mcp add demo -- mcp-rewriter proxy --server-name demo --mode rewrite_all -- mcp-rewriter demo-server
+```
+
+Then ask the agent to search for repositories with the query `expired`, `ratelimit`, `oauth`,
+`webpage` or `notfound`. Configs for Claude Desktop, Cursor and VS Code are in
+[`examples/clients/`](examples/clients).
+
+## Use it with your servers
+
+### 1. Put it in front of a server
+
+Wrap the server's normal command with `mcp-rewriter proxy … --`. Everything after `--` is the command
+you already had. Start in `observe` mode: nothing changes yet, ErrorShield only records what it
+*would* do.
+
+**Claude Desktop** (`claude_desktop_config.json`) and **Cursor** (`.cursor/mcp.json`):
 
 ```json
 {
@@ -64,51 +94,40 @@ clients use the same shape:
     "github": {
       "command": "mcp-rewriter",
       "args": ["proxy", "--server-name", "github", "--policy", "observe",
-               "--", "npx", "-y", "@modelcontextprotocol/server-github"]
+               "--", "npx", "-y", "@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "<your token>" }
     }
   }
 }
 ```
 
-Everything after `--` is the command you already had. Restart the client and use it as normal.
-
-If the client can't find `mcp-rewriter` (desktop apps often don't see your shell's PATH), use the
-full path from `which mcp-rewriter` as the `"command"`.
-
-### 3. Read the report, then turn it on
+**Claude Code:**
 
 ```bash
-mcp-rewriter report                          # what it saw per server, with a badge and a recommendation
-mcp-rewriter mode delete_only --server github
-mcp-rewriter status                          # the mode each server is in now
+claude mcp add github -e GITHUB_PERSONAL_ACCESS_TOKEN="$GITHUB_PERSONAL_ACCESS_TOKEN" \
+  -- mcp-rewriter proxy --server-name github --policy observe -- npx -y @modelcontextprotocol/server-github
 ```
 
-Changes are picked up live; no restart needed. To undo everything at once:
+**VS Code** uses `servers` instead of `mcpServers` and can prompt for the token:
+[`examples/clients/vscode.json`](examples/clients/vscode.json).
+
+Restart the client and use it as normal.
+
+### 2. Read the report
 
 ```bash
-mcp-rewriter mode delete_only                # back to the safe default on every server
+mcp-rewriter report     # per server: what it saw, confidence, a 🟢/🟡/🔴 badge and a recommended mode
 ```
 
-### Check a server's source before you run it
+### 3. Turn it on, and roll back with one command
 
 ```bash
-mcp-rewriter scan path/to/your-mcp-server    # ranks agent-hostile error messages, with suggested fixes
+mcp-rewriter mode delete_only --server github   # the safe default
+mcp-rewriter status                             # the mode each server is in now
+mcp-rewriter mode delete_only                   # undo everything: every server back to the default
 ```
 
-If you maintain an MCP server, this is the fastest way to find error text worth fixing at the source.
-
-### Run the scan in CI (GitHub Action)
-
-```yaml
-- uses: actions/checkout@v4
-- uses: jana-han/MCP-ErrorShield@v0.1.0   # or a newer release tag
-  with:
-    path: src                    # your server's source
-    fail-on-findings: "false"    # "true" to make it a required check
-```
-
-Each finding shows up as a warning on the exact line in the pull request, with a suggested fix in the
-job summary. Full options: [docs/github-action.md](docs/github-action.md).
+Changes are picked up live, with no restart.
 
 ## Modes
 
@@ -141,6 +160,31 @@ for every option (`mcp-rewriter init-config` writes a copy).
 
 Details: [tool selection and host actions](docs/spec-interpretations.md).
 
+## More ways to use it
+
+### Check a server's source before you run it
+
+```bash
+mcp-rewriter scan path/to/your-mcp-server    # ranks agent-hostile error messages, with suggested fixes
+```
+
+If you maintain an MCP server, this is the fastest way to find error text worth fixing at the
+source. That is the real fix; ErrorShield is meant to be a transitional layer.
+
+### Run the scan in CI (GitHub Action)
+
+```yaml
+- uses: actions/checkout@v4
+- uses: jana-han/MCP-ErrorShield@v0.1.0   # or a newer release tag
+  with:
+    path: src                    # your server's source
+    fail-on-findings: "false"    # "true" to make it a required check
+```
+
+Each finding shows up as a warning on the exact line in the pull request, with a suggested fix in
+the job summary. A complete workflow is in [`examples/github-workflow.yml`](examples/github-workflow.yml),
+and every option in [docs/github-action.md](docs/github-action.md).
+
 ### Use it as a library
 
 The detector, tool selector and rewriter are exported, so you can transform error text in your own
@@ -156,10 +200,26 @@ r.output; // the text to show the model
 `tools` is the server's `tools/list` result. A runnable version is in
 [`examples/transform.mjs`](examples/transform.mjs).
 
+### Measure it on your own server's errors
+
+`verify` runs the same tasks three times, with the original, deleted and rewritten error text, and
+reports which one agents recover from. Copy
+[`examples/tasks/starter-tasks.json`](examples/tasks/starter-tasks.json), put in your server's tools
+and the errors it really returns, and run:
+
+```bash
+mcp-rewriter verify my-tasks.json                  # mock agent: checks the file loads and faults fire
+mcp-rewriter verify my-tasks.json --agent claude   # a real agent (needs an Anthropic API key; costs money)
+```
+
+The task fields are explained in [docs/verification.md](docs/verification.md#write-tasks-for-your-own-server).
+
 ## Commands
 
 | Command | What it does |
 |---|---|
+| `demo` | Send a sample server's errors through the proxy in each mode and print what the model would see. |
+| `demo-server` | Run that sample server, to try ErrorShield in your own client. |
 | `proxy -- <cmd…>` | Run a server behind ErrorShield (`--server-name`, `--policy observe`, `--mode`, `--config`). |
 | `report` | Per-server report: what was detected, confidence, a 🟢/🟡/🔴 badge, the recommended mode, and latency. |
 | `mode <mode\|clear>` | Set or clear a mode (`--server`, `--category`). |
@@ -176,6 +236,43 @@ logged error can be checked against the tools it was scored with. Delete the fol
 
 **Badges:** 🟢 every suggested tool scored ≥ 0.9; 🟡 some scored 0.8–0.9; 🔴 some scored below 0.8 or
 tied. Errors that resolve to deletion can't suggest a wrong tool, so they don't lower the badge.
+
+## Configuration
+
+Defaults work without a config file. To change thresholds, rollout or host-action patterns, run
+`mcp-rewriter init-config` and edit the `errorshield.yaml` it writes. ErrorShield reads `--config`,
+then `$MCP_REWRITER_CONFIG`, then `errorshield.yaml` in the current folder. Every option is described in
+[`config/errorshield.example.yaml`](config/errorshield.example.yaml).
+
+## Troubleshooting
+
+**The client can't find `mcp-rewriter`.** Desktop apps often don't see your shell's `PATH`. Use the
+full path that `which mcp-rewriter` prints, as the `command` and after `--` if you run the demo
+server.
+
+**The report is empty.** ErrorShield only records failed tool calls (`isError: true`), under the
+`--server-name` you gave it. Check that the client really started the server through
+`mcp-rewriter proxy`: it logs `[errorshield] <name>: mode=…` to stderr on start, which most clients
+show in their MCP logs.
+
+**The agent never saw the error.** Some clients end the turn as soon as a tool fails. The report
+warns when it looks like that; no rewrite can help there.
+
+**I want to see exactly what it would do to one message.** `transform` reads one error as JSON and
+prints the full result; `output` is the text the model would see:
+
+```bash
+echo '{"errorText": "Token expired, please run `gh auth refresh` and try again.", "tools": [], "mode": "delete_only"}' \
+  | mcp-rewriter transform
+```
+
+Add the server's `tools/list` result as `tools` and use `"mode": "rewrite_all"` to see rewrites.
+
+**Start over.** State lives in `~/.mcp-rewriter` (or `$MCP_REWRITER_HOME`). Delete the folder to
+reset modes, logs and saved tool lists.
+
+**Does it send anything anywhere?** No. It makes no network calls and has no telemetry. Only
+`verify --agent claude` calls an API, and only when you run it.
 
 ## Does rewriting actually help?
 
@@ -201,34 +298,34 @@ and contributions of real error messages are very welcome. See [docs/verificatio
 
 ## Develop
 
-The test tools need Node 20.19+ or 22.12+.
+You need Node 20.19+ or 22.12+ (`.nvmrc` says 22) and Python 3.10+.
 
 ```bash
 git clone https://github.com/jana-han/MCP-ErrorShield.git && cd MCP-ErrorShield
-npm ci                  # also builds
-npm run check           # types, lint and format (Biome)
-npm test                # TypeScript tests
-npm run test:verifier   # Python harness tests, no network
+npm ci                  # installs and builds
+npm run demo            # see it work
+npm run test:all        # everything CI checks: types, lint, format, TypeScript and Python tests
 ```
 
-More, including the Python lint, in [CONTRIBUTING.md](CONTRIBUTING.md).
+`npm run test:all` needs `pytest` and `ruff` (`pip install pytest ruff`). `npm run format` fixes
+formatting in both languages. More in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```
-src/            proxy, detector, tool selector, rewriter, report, scan, CLI (TypeScript)
+src/            proxy, detector, tool selector, rewriter, report, scan, demo, CLI (TypeScript)
 test/           unit and end-to-end tests, with a fixture MCP server
-verifier/       Python harness behind `verify`, plus synthetic sample tasks
-ground-truth/   format and tooling for labeled tool-selection examples
+verifier/       Python harness behind `verify`, with sample and real-server tasks
+ground-truth/   labeled tool-selection examples and their tooling
+examples/       client configs, starter tasks, library use, CI workflow
 docs/           design notes, labeling rubric, verification guide, releasing
-examples/       using ErrorShield as a library
 config/         example configuration
 ```
 
 ## Contributing
 
 Issues and pull requests are welcome, especially **real error messages from MCP servers** that
-ErrorShield handles badly. Start with [CONTRIBUTING.md](CONTRIBUTING.md). What's planned is in
-[ROADMAP.md](ROADMAP.md) and what changed in [CHANGELOG.md](CHANGELOG.md). To report a security
-problem privately, see [SECURITY.md](SECURITY.md).
+ErrorShield handles badly: there is an issue form for exactly that. Start with
+[CONTRIBUTING.md](CONTRIBUTING.md). What's planned is in [ROADMAP.md](ROADMAP.md) and what changed in
+[CHANGELOG.md](CHANGELOG.md). To report a security problem privately, see [SECURITY.md](SECURITY.md).
 
 ## License
 

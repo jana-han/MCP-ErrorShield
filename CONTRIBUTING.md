@@ -25,9 +25,13 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -e 'verifier[claude]' pytest   # [claude] only if you will run the live Claude agent
 ```
 
+`npm run demo` shows the proxy working end to end, which is a quick way to see the effect of a
+change to detection or rewriting.
+
 ## Run the checks
 
-These are what CI runs on every push and pull request:
+`npm run test:all` runs all of them (it needs `pip install pytest ruff`). These are what CI runs on
+every push and pull request:
 
 ```bash
 npm run check                              # types, lint and format (Biome)
