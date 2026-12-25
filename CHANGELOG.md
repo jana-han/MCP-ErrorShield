@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A retry that needs a human step first now gets a host action.** When the error asks for
+  something only a person can do, such as signing in again with OAuth, and the only tool match is
+  retrying the failing tool, the rewrite emits `[HOST_ACTION: …]` instead of "retry". A plain
+  "wait and try again" still gets a retry.
+- `verifier/tasks/hard_tasks.json`: 16 harness tasks built from real servers' error text and tool
+  lists (GitHub, fetch, Cloudflare, Supabase, Sentry). They run from a clone of this repository,
+  because they read `ground-truth/`.
 - **Breaking for deep imports.** The package now has an `exports` field, so only `mcp-errorshield`
   itself can be imported. Imports of files under `dist/` stop working. Everything public is exported
   from the root.

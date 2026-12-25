@@ -129,9 +129,21 @@ export function transform(input: TransformInput, cfg: Config): TransformResult {
   // A retry of the same call can't perform a step only the host can (sign in, set a variable, run a
   // command). When the message pairs such a step with the retry, the host action goes first.
   const humanStep = confident.some((d) => d.category !== "bare_wait");
-  if (host && humanStep && selection.tool && selection.context === "retry" && selection.tool === failingTool) {
-    safety.push(`retrying \`${failingTool}\` cannot do the human step the message asks for → host action ${host.action}`);
-    selection = { ...selection, tool: null, rationale: [...selection.rationale, `plain retry superseded by host action ${host.action}`] };
+  if (
+    host &&
+    humanStep &&
+    selection.tool &&
+    selection.context === "retry" &&
+    selection.tool === failingTool
+  ) {
+    safety.push(
+      `retrying \`${failingTool}\` cannot do the human step the message asks for → host action ${host.action}`,
+    );
+    selection = {
+      ...selection,
+      tool: null,
+      rationale: [...selection.rationale, `plain retry superseded by host action ${host.action}`],
+    };
   }
   const min = cfg.tool_selection.min_confidence;
   const borderline =

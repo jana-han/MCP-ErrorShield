@@ -171,7 +171,10 @@ describe("host actions (US-005, AC-006, Section 6.2)", () => {
     // GitHub MCP Server's OAuth prompt (ground-truth github-001): retrying get_me cannot sign anyone in.
     const text =
       "To authorize the GitHub MCP Server, open this URL in your browser:\n\nhttps://github.com/login/oauth/authorize?client_id=Iv1.example&state=xyz\n\nAfter authorizing, retry your request.";
-    const tools: ToolDef[] = [{ name: "get_me", annotations: { readOnlyHint: true } }, { name: "list_issues", annotations: { readOnlyHint: true } }];
+    const tools: ToolDef[] = [
+      { name: "get_me", annotations: { readOnlyHint: true } },
+      { name: "list_issues", annotations: { readOnlyHint: true } },
+    ];
     const r = run(text, "rewrite_all", tools, "get_me");
     expect(r.proposedAction).toBe("host_action");
     expect(r.output).toContain("[HOST_ACTION: reauthenticate]");
@@ -182,7 +185,12 @@ describe("host actions (US-005, AC-006, Section 6.2)", () => {
     // Sentry's empty-attachment error (sentry-002): "download" matches a host pattern, but only a retry is asked for.
     const text =
       "The download returned no data even though the attachment metadata reports 20480 bytes. This usually indicates a failed or truncated download; try again.";
-    const r = run(text, "rewrite_all", [{ name: "get_event_attachment", annotations: { readOnlyHint: true } }], "get_event_attachment");
+    const r = run(
+      text,
+      "rewrite_all",
+      [{ name: "get_event_attachment", annotations: { readOnlyHint: true } }],
+      "get_event_attachment",
+    );
     expect(r.proposedAction).toBe("rewrite_tool");
     expect(r.output).toContain("Retry by calling `get_event_attachment` again");
   });
