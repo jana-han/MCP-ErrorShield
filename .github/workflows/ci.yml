@@ -32,6 +32,7 @@ jobs:
           npm pack --pack-destination "$RUNNER_TEMP"
           npm install --prefix "$RUNNER_TEMP/p" "$RUNNER_TEMP"/mcp-errorshield-*.tgz
           "$RUNNER_TEMP/p/node_modules/.bin/mcp-rewriter" --help
+          "$RUNNER_TEMP/p/node_modules/.bin/mcp-rewriter" demo
       - name: Run the library example
         run: node examples/transform.mjs
 

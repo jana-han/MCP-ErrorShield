@@ -3,6 +3,8 @@ import { spawnSync } from "node:child_process";
 /**
  * mcp-rewriter — CLI for MCP-ErrorShield.
  *
+ *   mcp-rewriter demo [--format md|json]
+ *   mcp-rewriter demo-server
  *   mcp-rewriter proxy [--mode M | --policy observe] [--server-name S] [--config F] -- <server cmd…>
  *   mcp-rewriter report [--server S] [--format md|json] [--config F]
  *   mcp-rewriter mode <M|clear> [--server S] [--category C]     (one-command rollback: `mode delete_only`)
@@ -20,6 +22,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { assertMode, type Config, loadConfig } from "./config.js";
+import { renderDemo, runDemo } from "./demo.js";
+import { runDemoServer } from "./demoServer.js";
 import { evaluate, loadGroundTruth } from "./evalSelector.js";
 import { EventLog, readEvents } from "./events.js";
 import { exportGroundTruth } from "./exportGroundTruth.js";
@@ -34,6 +38,8 @@ import { type Mode, PATTERN_CATEGORIES, type PatternCategory, type ToolDef } fro
 const HELP = `mcp-rewriter — delete (default) or rewrite human-oriented next steps in MCP tool errors
 
 Commands:
+  demo                       See it work: a sample server's errors through the proxy, in each mode.
+  demo-server                Run that sample MCP server (stdio), to try ErrorShield in your own client.
   proxy -- <cmd> [args…]     Run an MCP server behind the shield (stdio).
       --mode <m>             observe | delete_only (default) | rewrite_high_confidence | rewrite_all
       --policy observe       Alias for --mode observe.
@@ -133,6 +139,15 @@ async function main(argv: string[]): Promise<void> {
   const out = (s: string) => process.stdout.write(s.endsWith("\n") ? s : `${s}\n`);
 
   switch (cmd) {
+    case "demo": {
+      const rows = await runDemo(fileURLToPath(import.meta.url));
+      out(json ? JSON.stringify(rows, null, 2) : renderDemo(rows, Boolean(process.stdout.isTTY)));
+      return;
+    }
+    case "demo-server": {
+      await runDemoServer();
+      return;
+    }
     case "proxy": {
       if (!passthrough.length) fail("proxy needs a server command after `--`");
       if (values.policy && values.policy !== "observe") fail(`--policy only accepts "observe"`);

@@ -1,0 +1,22 @@
+# Copy to .github/workflows/errorshield.yml in your MCP server's repository. It flags error messages
+# that tell the caller to do something an agent can't, on the exact line, with a suggested fix.
+# Options: https://github.com/jana-han/MCP-ErrorShield/blob/main/docs/github-action.md
+name: MCP ErrorShield
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jana-han/MCP-ErrorShield@v0.1.0
+        with:
+          path: src # where your server's source lives
+          fail-on-findings: "false" # "true" to make it a required check

@@ -38,6 +38,7 @@
     "config",
     "verifier/errorshield_verify",
     "verifier/tasks",
+    "examples",
     "README.md",
     "LICENSE",
     "NOTICE",
@@ -51,6 +52,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "demo": "npm run build && node dist/cli.js demo",
     "prepare": "npm run build",
     "pretest": "npm run build",
     "test": "vitest run",
@@ -58,7 +60,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "tsc -p tsconfig.json --noEmit && biome check",
     "check:verifier": "cd verifier && ruff check && ruff format --check",
-    "format": "biome check --write && cd verifier && ruff format"
+    "format": "biome check --write && cd verifier && ruff format",
+    "test:all": "npm run check && npm run check:verifier && npm test && npm run test:verifier"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
