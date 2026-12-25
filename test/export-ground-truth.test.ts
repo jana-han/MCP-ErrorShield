@@ -135,7 +135,7 @@ describe("observe → export → label → eval-selector (end to end)", () => {
     expect(cases[0]).toMatchObject({ server: "fixture", occurrences: 2, label: null });
 
     const labels = join(out, "adjudicated.jsonl");
-    writeFileSync(labels, JSON.stringify({ id: cases[0].id, label: ["refresh_token"] }) + "\n"); // second case left unlabeled
+    writeFileSync(labels, `${JSON.stringify({ id: cases[0].id, label: ["refresh_token"] })}\n`); // second case left unlabeled
     const loaded = loadGroundTruth(join(out, "observed.unlabeled.jsonl"), labels);
     expect(loaded).toHaveLength(1);
     expect(loaded.unlabeled).toBe(1);

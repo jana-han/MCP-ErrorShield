@@ -70,7 +70,8 @@ export function setMode(
   const state = readState(path);
   const { server, category } = opts;
   if (server) {
-    const entry = (state.servers[server] ??= {});
+    const entry = state.servers[server] ?? {};
+    state.servers[server] = entry;
     if (category) {
       entry.patterns ??= {};
       if (mode) entry.patterns[category] = mode;

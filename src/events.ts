@@ -64,7 +64,7 @@ export class EventLog {
   }
   write(ev: ShieldEvent): void {
     // Fire-and-forget: logging must never add latency to the tool call path.
-    appendFile(this.path, JSON.stringify(ev) + "\n", () => {});
+    appendFile(this.path, `${JSON.stringify(ev)}\n`, () => {});
   }
 }
 
@@ -83,5 +83,5 @@ export function readEvents(path: string): ShieldEvent[] {
 }
 
 export function truncate(s: string, n = 1000): string {
-  return s.length > n ? s.slice(0, n) + "…" : s;
+  return s.length > n ? `${s.slice(0, n)}…` : s;
 }

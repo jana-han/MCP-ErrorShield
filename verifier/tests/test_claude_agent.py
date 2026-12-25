@@ -12,7 +12,13 @@ from types import SimpleNamespace as NS
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from errorshield_verify.claude_agent import ASK_TOOL, FALLBACK_BETA, HOST_TOOL, ClaudeAgent, to_api_tool  # noqa: E402
+from errorshield_verify.claude_agent import (  # noqa: E402
+    ASK_TOOL,
+    FALLBACK_BETA,
+    HOST_TOOL,
+    ClaudeAgent,
+    to_api_tool,
+)
 from errorshield_verify.runner import run_all, summarize  # noqa: E402
 from errorshield_verify.tasks import load_tasks  # noqa: E402
 
@@ -159,10 +165,10 @@ class ClaudeAgentTest(unittest.TestCase):
     def test_rejects_tool_name_collision(self):
         agent = ClaudeAgent(client=ScriptedModel())
         o = obs([])
-        o["tools"] = TOOLS + [{"name": HOST_TOOL}]
+        o["tools"] = [*TOOLS, {"name": HOST_TOOL}]
         with self.assertRaises(ValueError):
             agent.act(o)
-        o["tools"] = TOOLS + [{"name": ASK_TOOL}]
+        o["tools"] = [*TOOLS, {"name": ASK_TOOL}]
         with self.assertRaises(ValueError):
             ClaudeAgent(client=ScriptedModel()).act(o)
 

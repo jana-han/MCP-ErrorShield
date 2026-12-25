@@ -23,7 +23,7 @@ def transform_tasks(tasks: list[Task], cli: str | os.PathLike[str] | None = None
         for t in tasks
     ]
     cmd = ["node", str(cli_path), "transform"] + (["--config", config] if config else [])
-    out = subprocess.run(cmd, input=json.dumps(payload), capture_output=True, text=True, check=True)
+    out = subprocess.run(cmd, input=json.dumps(payload), capture_output=True, text=True, check=True)  # noqa: S603 -- our own CLI, args as a list
     results = json.loads(out.stdout)
     return {t.id: r for t, r in zip(tasks, results)}
 

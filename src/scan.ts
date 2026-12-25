@@ -4,7 +4,7 @@
  * Extracts string literals that sit in an error context (throw/raise/Error(/isError/…), runs the
  * same detector the proxy uses, and ranks the findings with a suggested fix at source.
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, type Stats, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import type { Config } from "./config.js";
 import { transform } from "./rewriter.js";
@@ -55,7 +55,7 @@ function* walk(dir: string): Generator<string> {
   for (const name of entries.sort()) {
     if (SKIP_DIRS.has(name) || name.startsWith(".")) continue;
     const p = join(dir, name);
-    let st;
+    let st: Stats;
     try {
       st = statSync(p);
     } catch {

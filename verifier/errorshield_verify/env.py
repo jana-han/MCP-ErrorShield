@@ -11,6 +11,7 @@ from typing import Any
 
 from .tasks import Call, Task
 
+
 @dataclass
 class StepResult:
     text: str

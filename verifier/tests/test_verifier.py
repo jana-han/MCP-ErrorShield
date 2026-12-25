@@ -8,9 +8,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent))
 
+from errorshield_verify.agents import MockAgent  # noqa: E402
 from errorshield_verify.kappa import cohens_kappa  # noqa: E402
 from errorshield_verify.runner import run_all, summarize  # noqa: E402
-from errorshield_verify.agents import MockAgent  # noqa: E402
 from errorshield_verify.tasks import load_tasks  # noqa: E402
 from errorshield_verify.transform import transform_tasks  # noqa: E402
 

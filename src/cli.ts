@@ -125,7 +125,7 @@ async function main(argv: string[]): Promise<void> {
     fail((e as Error).message);
   }
   const json = values.format === "json";
-  const out = (s: string) => process.stdout.write(s.endsWith("\n") ? s : s + "\n");
+  const out = (s: string) => process.stdout.write(s.endsWith("\n") ? s : `${s}\n`);
 
   switch (cmd) {
     case "proxy": {
@@ -145,7 +145,7 @@ async function main(argv: string[]): Promise<void> {
         log: new EventLog(values.log ?? eventsPath()),
         snapshotDir: join(dirname(values.log ?? eventsPath()), "tools"),
         state: new StateWatcher(),
-        warn: (m) => process.stderr.write(m + "\n"),
+        warn: (m) => process.stderr.write(`${m}\n`),
       });
       return;
     }

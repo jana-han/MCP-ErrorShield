@@ -54,7 +54,7 @@ export interface ExportResult {
 }
 
 const SECRET_RULES: Array<[RegExp, string]> = [
-  [/\b(Bearer|Basic|token|Token)\s+[A-Za-z0-9._~+\/-]{12,}=*/g, "$1 <redacted>"],
+  [/\b(Bearer|Basic|token|Token)\s+[A-Za-z0-9._~+/-]{12,}=*/g, "$1 <redacted>"],
   [/\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}\b/g, "<redacted-key>"],
   [/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g, "<redacted-key>"],
   [/\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g, "<redacted-key>"],
@@ -63,7 +63,7 @@ const SECRET_RULES: Array<[RegExp, string]> = [
   [/([?&](?:token|access_token|key|api_key|apikey|sig|signature|secret|password|code)=)[^&\s"'`)]+/gi, "$1<redacted>"],
   [/\b((?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*)["']?[^\s"',;)]{6,}["']?/gi, "$1<redacted>"],
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "<email>"],
-  [/(\/(?:Users|home)\/)[^\/\s"'`]+/g, "$1<user>"],
+  [/(\/(?:Users|home)\/)[^/\s"'`]+/g, "$1<user>"],
   [/([A-Za-z]:\\Users\\)[^\\\s"'`]+/g, "$1<user>"],
   [/\b[A-Fa-f0-9]{32,}\b/g, "<redacted-hex>"],
 ];

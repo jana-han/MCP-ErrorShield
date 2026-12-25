@@ -127,7 +127,7 @@ export function nameMatch(toolName: string, targets: string[]): NameMatch {
     const t = normalizeName(raw);
     if (!t) continue;
     if (n === t) consider(1, `exact '${raw}'`);
-    else if (n.startsWith(t + "_") || n.endsWith("_" + t)) consider(0.8, `prefix/suffix '${raw}'`);
+    else if (n.startsWith(`${t}_`) || n.endsWith(`_${t}`)) consider(0.8, `prefix/suffix '${raw}'`);
     else if (nSyn === t.split("_").map(synonymKey).join("_")) consider(0.7, `synonym of '${raw}'`);
     else if (
       n.includes(t) ||
@@ -159,7 +159,7 @@ function contextMatch(tool: ToolDef, context: Exclude<ErrorContext, "retry">): n
 
 function paramMatches(param: string, implied: string[]): boolean {
   const p = normalizeName(param);
-  return implied.some((i) => p === i || p.split("_").includes(i) || p.endsWith("_" + i) || p.startsWith(i + "_"));
+  return implied.some((i) => p === i || p.split("_").includes(i) || p.endsWith(`_${i}`) || p.startsWith(`${i}_`));
 }
 
 function schemaMatch(tool: ToolDef, context: Exclude<ErrorContext, "retry">, errorText: string): number {

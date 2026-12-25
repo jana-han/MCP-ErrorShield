@@ -28,5 +28,5 @@ export function writeSnapshot(dir: string, name: string, tools: ToolDef[], onErr
     onError?.(e as Error);
     return;
   }
-  writeFile(path, JSON.stringify(tools, null, 2) + "\n", (e) => e && onError?.(e));
+  writeFile(path, `${JSON.stringify(tools, null, 2)}\n`, (e) => e && onError?.(e));
 }

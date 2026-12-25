@@ -223,7 +223,7 @@ function protect(text: string): string {
 
 function restore(text: string): string {
   return text
-    .replace(/\u0000C(\d+)\u0000/g, (_m, i: string) => "`" + (currentCodeSpans[Number(i)] ?? "") + "`")
+    .replace(/\u0000C(\d+)\u0000/g, (_m, i: string) => `\`${currentCodeSpans[Number(i)] ?? ""}\``)
     .replace(/\u0000U(\d+)\u0000/g, (_m, i: string) => currentUrls[Number(i)] ?? "");
 }
 
@@ -248,7 +248,7 @@ function splitClauses(sentence: string): string[] {
 }
 
 function stripLead(clause: string): string {
-  return clause.replace(/^[\s(\["'*•\-–—>]+/, "").replace(/^(?:error|note|hint|tip|fix|solution|suggestion|action)\s*:\s*/i, "");
+  return clause.replace(/^[\s(["'*•\-–—>]+/, "").replace(/^(?:error|note|hint|tip|fix|solution|suggestion|action)\s*:\s*/i, "");
 }
 
 function isDirective(clause: string): boolean {

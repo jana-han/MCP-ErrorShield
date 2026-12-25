@@ -12,9 +12,9 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import type { Config } from "./config.js";
-import { EventLog, SWALLOW_WARNING, truncate } from "./events.js";
+import { type EventLog, SWALLOW_WARNING, truncate } from "./events.js";
 import { transform } from "./rewriter.js";
-import { StateWatcher, resolveMode } from "./state.js";
+import { type StateWatcher, resolveMode } from "./state.js";
 import { snapshotName, writeSnapshot } from "./toolsSnapshot.js";
 import type { Mode, ToolDef } from "./types.js";
 
