@@ -1,0 +1,32 @@
+{
+  "mcpServers": {
+    "demo": {
+      "command": "mcp-rewriter",
+      "args": [
+        "proxy",
+        "--server-name",
+        "demo",
+        "--mode",
+        "rewrite_all",
+        "--",
+        "mcp-rewriter",
+        "demo-server"
+      ]
+    },
+    "github": {
+      "command": "mcp-rewriter",
+      "args": [
+        "proxy",
+        "--server-name",
+        "github",
+        "--policy",
+        "observe",
+        "--",
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "<your token>" }
+    }
+  }
+}

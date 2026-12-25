@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **`mcp-rewriter demo`** shows ErrorShield working in a few seconds: a sample server's errors go
+  through the real proxy in each mode, with no config. **`mcp-rewriter demo-server`** runs that
+  sample server, so you can try ErrorShield with a real agent in your own client.
+- `examples/` now has configs for Claude Desktop, Cursor, VS Code and Claude Code, starter harness
+  tasks to copy for your own server, and a CI workflow for the source scan. It ships in the package.
+- The README is reorganised around trying it, setting it up per client, and troubleshooting.
+  `docs/verification.md` explains every task field.
+- For contributors: `npm run demo`, `npm run test:all`, `.nvmrc` and `.editorconfig`.
 - **A retry that needs a human step first now gets a host action.** When the error asks for
   something only a person can do, such as signing in again with OAuth, and the only tool match is
   retrying the failing tool, the rewrite emits `[HOST_ACTION: …]` instead of "retry". A plain

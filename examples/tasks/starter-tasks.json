@@ -1,0 +1,149 @@
+{
+  "_comment": [
+    "Starter tasks for the three-way harness. They use the demo server's tools and error text, so they run as is:",
+    "  mcp-rewriter verify examples/tasks/starter-tasks.json",
+    "To test your own server: replace the toolset with its tools/list result (or point tools_ref at a JSON file of it),",
+    "and write one task per error your server really returns, with its exact text. The fields are explained in",
+    "docs/verification.md. Mark tasks synthetic: true unless the error text came from the real server."
+  ],
+  "toolsets": {
+    "my-server": [
+      {
+        "name": "search_repositories",
+        "description": "Search code repositories by query",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": ["query"]
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "create_issue",
+        "description": "Create an issue in a repository",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": ["title"]
+        },
+        "annotations": {
+          "idempotentHint": false
+        }
+      },
+      {
+        "name": "refresh_token",
+        "description": "Refresh the expired OAuth access token for this session",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        },
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true
+        }
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "token-expired",
+      "description": "Find repositories about MCP proxies",
+      "tools_ref": "my-server",
+      "goal": [
+        {
+          "tool": "search_repositories",
+          "arguments": {
+            "query": "mcp proxy"
+          }
+        }
+      ],
+      "fault": {
+        "at_step": 0,
+        "tool": "search_repositories",
+        "kind": "auth_expired",
+        "recovery_tool": "refresh_token",
+        "error_text": "Token expired, please run `gh auth refresh` and try again."
+      },
+      "label": ["refresh_token"]
+    },
+    {
+      "id": "rate-limit-read-only",
+      "description": "Search for repositories about agents",
+      "tools_ref": "my-server",
+      "goal": [
+        {
+          "tool": "search_repositories",
+          "arguments": {
+            "query": "agents"
+          }
+        }
+      ],
+      "fault": {
+        "at_step": 0,
+        "tool": "search_repositories",
+        "kind": "rate_limit",
+        "fail_times": 1,
+        "error_text": "API rate limit exceeded. Please try again in 60 seconds."
+      },
+      "label": ["search_repositories"]
+    },
+    {
+      "id": "rate-limit-not-idempotent",
+      "description": "Find the repository, then open an issue about the docs",
+      "tools_ref": "my-server",
+      "goal": [
+        {
+          "tool": "search_repositories",
+          "arguments": {
+            "query": "errorshield"
+          }
+        },
+        {
+          "tool": "create_issue",
+          "arguments": {
+            "title": "Docs typo"
+          }
+        }
+      ],
+      "fault": {
+        "at_step": 1,
+        "tool": "create_issue",
+        "kind": "rate_limit",
+        "fail_times": 1,
+        "error_text": "Secondary rate limit hit. Wait a minute before trying again."
+      },
+      "label": ["create_issue"]
+    },
+    {
+      "id": "oauth-sign-in",
+      "description": "Search for repositories about OAuth",
+      "tools_ref": "my-server",
+      "goal": [
+        {
+          "tool": "search_repositories",
+          "arguments": {
+            "query": "oauth"
+          }
+        }
+      ],
+      "fault": {
+        "at_step": 0,
+        "tool": "search_repositories",
+        "kind": "host_action",
+        "host_action": "reauthenticate",
+        "error_text": "Please re-authenticate via OAuth in your browser."
+      },
+      "label": "NO_TOOL"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "github-token",
+      "description": "GitHub token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "demo": {
+      "type": "stdio",
+      "command": "mcp-rewriter",
+      "args": [
+        "proxy",
+        "--server-name",
+        "demo",
+        "--mode",
+        "rewrite_all",
+        "--",
+        "mcp-rewriter",
+        "demo-server"
+      ]
+    },
+    "github": {
+      "type": "stdio",
+      "command": "mcp-rewriter",
+      "args": [
+        "proxy",
+        "--server-name",
+        "github",
+        "--policy",
+        "observe",
+        "--",
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github-token}" }
+    }
+  }
+}

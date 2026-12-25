@@ -83,6 +83,39 @@ Left out of the 31 candidates, and why:
   recovery is a labeling question with more than one defensible answer.
 - `sentry-005` (several LLM keys set): the same recovery as `sentry-004`, which is included.
 
+## Write tasks for your own server
+
+Start from [`examples/tasks/starter-tasks.json`](../examples/tasks/starter-tasks.json). It runs as
+is, against the demo server's tools:
+
+```bash
+mcp-rewriter verify examples/tasks/starter-tasks.json                  # mock agent: checks the file
+mcp-rewriter verify examples/tasks/starter-tasks.json --agent claude   # a real agent: costs money
+```
+
+Then swap in your server's tools and the errors it really returns. A file has `tasks` and,
+optionally, `toolsets` that tasks share:
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique name, used in the report. |
+| `description` | What the user asked for. The agent sees it. |
+| `tools` or `tools_ref` | The tool list: inline, a key of `toolsets`, or a path to a `tools/list` JSON file, relative to the task file. |
+| `goal` | The calls that complete the task, in order: `{"tool", "arguments"}`. |
+| `fault.at_step` | Which goal step fails (0 is the first). |
+| `fault.tool` | The tool that fails at that step. |
+| `fault.error_text` | The exact error text. Use your server's real wording; that is what is being tested. |
+| `fault.kind` | `auth_expired`, `rate_limit` or `host_action` (see above). |
+| `fault.recovery_tool` | For `auth_expired`: the tool that fixes it. |
+| `fault.fail_times` | For `rate_limit`: how many calls fail before one works (default 1). |
+| `fault.host_action` | For `host_action`: the action the agent should escalate, or a list of acceptable ones. |
+| `label` | Optional ground truth for the tool selector: a list of acceptable tools, or `"NO_TOOL"`. |
+| `synthetic` | `true` (the default) unless the error text came from the real server. |
+| `server` | Optional name for the report. |
+
+With the mock agent the numbers only show that the file loads and the faults fire. To learn
+whether rewriting helps your users, run a real agent, several trials per task.
+
 ## Agents
 
 - `--agent mock`: a fixed literal policy. It follows backticked tool names and host-action signals,
