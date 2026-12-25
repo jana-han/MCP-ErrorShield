@@ -1,5 +1,9 @@
 # MCP-ErrorShield
 
+![Demo: two MCP tool errors before and after ErrorShield](docs/demo.gif)
+
+*Shown in `rewrite_all` mode, which is opt-in. The default mode only removes the human-only step.*
+
 **Make MCP tool errors something an agent can act on.**
 
 Many MCP servers return errors written for a human: "run `gh auth login`", "edit your config file",
