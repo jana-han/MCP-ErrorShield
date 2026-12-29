@@ -47,7 +47,10 @@ The call to `search_repositories` failed. [HOST_ACTION: reauthenticate]         
 You need **Node 20+**.
 
 ```bash
-npm install -g github:jana-han/MCP-ErrorShield   # builds it and adds the `mcp-rewriter` command
+git clone https://github.com/jana-han/MCP-ErrorShield
+cd MCP-ErrorShield
+npm install   # installs dependencies and builds
+npm link      # adds the `mcp-rewriter` command
 mcp-rewriter demo
 ```
 
