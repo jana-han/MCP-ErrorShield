@@ -15,6 +15,8 @@ act on, and the proxy is no longer needed.
 - **Labeled real-server cases.** Two people label the collected cases on their own, reach a kappa of at
   least 0.8, and the selector's precision is measured on real data instead of synthetic examples.
 - **Publish to npm**, so installing doesn't need a build from GitHub.
+- **Keep secrets out of the event log.** Redact error text before it is written, and create
+  ErrorShield's files readable only by their owner. See the [threat model](docs/threat-model.md).
 
 ## Next: wider and more accurate
 
@@ -24,13 +26,14 @@ act on, and the proxy is no longer needed.
   `install_dependency`, which is too broad.
 - **Remote servers.** The proxy only wraps stdio servers today. Support for Streamable HTTP would
   cover hosted MCP servers.
+- **Cap the size of error text** the proxy processes, so a server sending huge errors can't slow
+  every failed call.
 - **Fix at the source.** Make `scan` output easy to turn into pull requests on the servers that need
   them.
 
 ## Later: 1.0
 
 - A stable config file, CLI, event log format and library API, with a written upgrade policy.
-- Published measurements of the latency the proxy adds.
 
 ## Under consideration
 

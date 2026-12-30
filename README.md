@@ -158,7 +158,16 @@ for every option (`mcp-rewriter init-config` writes a copy).
    safe to repeat get "confirm with the user first" wording. Destructive tools are never suggested.
    Successful results and protocol-level errors are never touched.
 
-Details: [tool selection and host actions](docs/spec-interpretations.md).
+Details: [tool selection and host actions](docs/spec-interpretations.md), and how the pieces fit
+together in [docs/architecture.md](docs/architecture.md).
+
+**What it costs.** On a 4-core cloud VM, the proxy adds about 0.05 ms to a successful tool call and
+about 0.3 ms to a failed one. Run `npm run bench` to measure it on your machine; the numbers and
+method are in [docs/benchmarks.md](docs/benchmarks.md).
+
+**What could go wrong.** A server you don't trust can try to steer a rewrite or stall the proxy, and
+error text can contain secrets. [docs/threat-model.md](docs/threat-model.md) lists each risk, what
+stops it today and what is still open.
 
 ## More ways to use it
 
@@ -305,6 +314,7 @@ git clone https://github.com/jana-han/MCP-ErrorShield.git && cd MCP-ErrorShield
 npm ci                  # installs and builds
 npm run demo            # see it work
 npm run test:all        # everything CI checks: types, lint, format, TypeScript and Python tests
+npm run bench           # latency of transform() and of tool calls through the proxy
 ```
 
 `npm run test:all` needs `pytest` and `ruff` (`pip install pytest ruff`). `npm run format` fixes
@@ -316,7 +326,8 @@ test/           unit and end-to-end tests, with a fixture MCP server
 verifier/       Python harness behind `verify`, with sample and real-server tasks
 ground-truth/   labeled tool-selection examples and their tooling
 examples/       client configs, starter tasks, library use, CI workflow
-docs/           design notes, labeling rubric, verification guide, releasing
+docs/           architecture, threat model, benchmarks, design notes, labeling rubric,
+                verification guide, releasing
 config/         example configuration
 ```
 

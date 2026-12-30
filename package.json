@@ -53,6 +53,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
     "demo": "npm run build && node dist/cli.js demo",
+    "bench": "npm run build && node scripts/bench.mjs",
     "prepare": "npm run build",
     "pretest": "npm run build",
     "test": "vitest run",
