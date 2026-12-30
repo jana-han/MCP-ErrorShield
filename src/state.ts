@@ -55,9 +55,9 @@ export function readState(path = statePath()): State {
 }
 
 export function writeState(state: State, path = statePath()): void {
-  mkdirSync(dirname(path), { recursive: true });
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const tmp = `${path}.${process.pid}.tmp`;
-  writeFileSync(tmp, JSON.stringify(state, null, 2));
+  writeFileSync(tmp, JSON.stringify(state, null, 2), { mode: 0o600 });
   renameSync(tmp, path); // atomic swap so proxies never read a half-written file
 }
 

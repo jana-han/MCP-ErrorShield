@@ -83,16 +83,19 @@ unchanged) is a candidate fix.
 writes the original text to `~/.mcp-rewriter/events.jsonl` (cut to 1,000 characters) so that
 `report` can show examples. Tool snapshots are written next to it.
 
-*What stops it today:* the log stays on the local machine; ErrorShield makes no network calls and
-sends no telemetry. `export-ground-truth`, the step that prepares cases for sharing, redacts likely
-secrets (API keys, bearer tokens, JWTs, signed URL parameters, long hex strings) before writing
-anything.
+*What stops it today:*
+- Error text is redacted before it is written: API keys, bearer tokens, JWTs, signed URL
+  parameters, `password=`-style values, email addresses, home-folder user names and long hex
+  strings are replaced. The text the agent sees is not changed, only the copy in the log.
+- The folder and the files ErrorShield writes in it (event log, state, tool snapshots) are created
+  readable only by their owner. A log left by an older version is tightened when the proxy opens it.
+- The log stays on the local machine; ErrorShield makes no network calls and sends no telemetry.
+- `export-ground-truth`, the step that prepares cases for sharing, redacts again before writing.
 
-*What is left:* **the event log itself is not redacted, and its files are created with the default
-permissions,** so on a shared machine other local users may be able to read it. Redacting at write
-time and creating the files readable only by their owner is the next fix. Until then, delete
-`~/.mcp-rewriter` (or set `MCP_REWRITER_HOME` to a private folder) if your errors can contain
-secrets.
+*What is left:* redaction is pattern-based, so a secret in a format it doesn't know (a short
+password in prose, a custom token format) can still be logged. Logs written before this change are
+not rewritten. If your errors can carry secrets the patterns miss, set `MCP_REWRITER_HOME` to a
+folder you clear regularly.
 
 ### 5. Someone changes the mode or config
 
@@ -136,6 +139,5 @@ share them, as [SECURITY.md](../SECURITY.md) asks.
 
 ## Open items, in priority order
 
-1. Redact the event log at write time and create ErrorShield's files readable only by their owner.
-2. Cap the size of error text the proxy processes.
-3. Document how clients should confirm a host action with the user.
+1. Cap the size of error text the proxy processes.
+2. Document how clients should confirm a host action with the user.

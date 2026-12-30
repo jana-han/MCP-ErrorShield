@@ -13,12 +13,16 @@ import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
 import type { Config } from "./config.js";
 import { type EventLog, SWALLOW_WARNING, truncate } from "./events.js";
+import { redact } from "./redact.js";
 import { transform } from "./rewriter.js";
 import { resolveMode, type StateWatcher } from "./state.js";
 import { snapshotName, writeSnapshot } from "./toolsSnapshot.js";
 import type { Mode, ToolDef } from "./types.js";
 
 type Id = string | number;
+
+/** Error text as it goes into the event log: secrets redacted first, then cut to length. */
+const logText = (s: string) => truncate(redact(s).text);
 
 interface Pending {
   method: string;
@@ -170,9 +174,9 @@ export class ShieldCore {
         rationale: r.selection?.rationale ?? [],
         safety: r.safety,
         latencyMs,
-        original: truncate(r.original),
-        deleted: truncate(r.deleted),
-        rewritten: truncate(r.rewritten),
+        original: logText(r.original),
+        deleted: logText(r.deleted),
+        rewritten: logText(r.rewritten),
         ...(this.toolsSnapshot ? { toolsSnapshot: this.toolsSnapshot } : {}),
         ...(this.swallowWarned ? { hostWarning: SWALLOW_WARNING } : {}),
       });

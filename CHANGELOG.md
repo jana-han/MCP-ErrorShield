@@ -6,8 +6,15 @@
   round trips through the proxy in each mode against a direct connection. Results and method are in
   `docs/benchmarks.md`.
 - `docs/architecture.md` explains the request path and the design decisions behind it.
-- `docs/threat-model.md` lists what could go wrong, what stops it today and what is still open,
-  including that the local event log is not yet redacted.
+- `docs/threat-model.md` lists what could go wrong, what stops it today and what is still open.
+- **Secrets are redacted before error text reaches the event log.** API keys, bearer tokens, JWTs,
+  signed URL parameters, email addresses and home-folder user names are replaced in the logged
+  original, deleted and rewritten text. What the agent sees is unchanged. Logs written by earlier
+  versions are not rewritten.
+- **ErrorShield's files are readable only by their owner.** `~/.mcp-rewriter` is created with mode
+  700, and the event log, state file and tool snapshots with mode 600. An existing event log is
+  tightened when a proxy opens it.
+- `redact` is exported from the package, and running it twice no longer changes the text again.
 - **`mcp-rewriter demo`** shows ErrorShield working in a few seconds: a sample server's errors go
   through the real proxy in each mode, with no config. **`mcp-rewriter demo-server`** runs that
   sample server, so you can try ErrorShield with a real agent in your own client.
