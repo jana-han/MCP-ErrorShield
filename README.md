@@ -239,9 +239,11 @@ The task fields are explained in [docs/verification.md](docs/verification.md#wri
 | `export-ground-truth` | Turn the errors observe mode saw into unlabeled cases for two people to label (`--out`, `--server`, `--since`). Likely secrets are redacted; read the file before you share it. |
 | `eval-selector <gt.jsonl>` | Check tool-selection precision against labeled examples (`--labels adjudicated.jsonl` takes labels from a separate file). |
 
-State lives in `~/.mcp-rewriter` (or `$MCP_REWRITER_HOME`). The event log keeps error text, cut to
-1,000 characters, so the report can show examples, and `tools/` keeps each server's tool list so a
-logged error can be checked against the tools it was scored with. Delete the folder to reset.
+State lives in `~/.mcp-rewriter` (or `$MCP_REWRITER_HOME`). The event log keeps error text, with likely
+secrets such as API keys, tokens and email addresses redacted and cut to 1,000 characters, so the
+report can show examples. `tools/` keeps each server's tool list so a logged error can be checked
+against the tools it was scored with. The folder and its files are readable only by you. Redaction
+is a safety net, not a guarantee. Delete the folder to reset.
 
 **Badges:** 🟢 every suggested tool scored ≥ 0.9; 🟡 some scored 0.8–0.9; 🔴 some scored below 0.8 or
 tied. Errors that resolve to deletion can't suggest a wrong tool, so they don't lower the badge.

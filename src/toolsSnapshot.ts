@@ -28,10 +28,10 @@ export function writeSnapshot(
   const path = join(dir, name);
   if (existsSync(path)) return;
   try {
-    mkdirSync(dir, { recursive: true });
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
   } catch (e) {
     onError?.(e as Error);
     return;
   }
-  writeFile(path, `${JSON.stringify(tools, null, 2)}\n`, (e) => e && onError?.(e));
+  writeFile(path, `${JSON.stringify(tools, null, 2)}\n`, { mode: 0o600 }, (e) => e && onError?.(e));
 }

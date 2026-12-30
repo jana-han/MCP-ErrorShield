@@ -15,8 +15,6 @@ act on, and the proxy is no longer needed.
 - **Labeled real-server cases.** Two people label the collected cases on their own, reach a kappa of at
   least 0.8, and the selector's precision is measured on real data instead of synthetic examples.
 - **Publish to npm**, so installing doesn't need a build from GitHub.
-- **Keep secrets out of the event log.** Redact error text before it is written, and create
-  ErrorShield's files readable only by their owner. See the [threat model](docs/threat-model.md).
 
 ## Next: wider and more accurate
 

@@ -1,5 +1,5 @@
 /** Append-only JSONL event log consumed by `report` and `funnel`. */
-import { appendFile, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFile, chmodSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type {
   ErrorContext,
@@ -67,11 +67,20 @@ export type ShieldEvent = DetectionEvent | SessionEvent | WarningEvent;
 
 export class EventLog {
   constructor(public readonly path: string) {
-    mkdirSync(dirname(path), { recursive: true });
+    // Error text can carry account names or internal URLs even after redaction, so the log is
+    // readable only by its owner. A log created by an older version is tightened here too.
+    mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+    if (existsSync(path)) {
+      try {
+        chmodSync(path, 0o600);
+      } catch {
+        /* not the owner, or a file system without modes: leave it */
+      }
+    }
   }
   write(ev: ShieldEvent): void {
     // Fire-and-forget: logging must never add latency to the tool call path.
-    appendFile(this.path, `${JSON.stringify(ev)}\n`, () => {});
+    appendFile(this.path, `${JSON.stringify(ev)}\n`, { mode: 0o600 }, () => {});
   }
 }
 

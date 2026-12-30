@@ -37,7 +37,8 @@ flowchart LR
      becomes `[HOST_ACTION: …]` ([`src/hostActions.ts`](../src/hostActions.ts)); anything else is
      deleted. The mode decides which of these is applied.
 5. **Record.** A detection event goes to the event log, with the original, deleted and rewritten
-   text, the scores and the time `transform` took. `report` and `export-ground-truth` read it later.
+   text (likely secrets redacted, cut to 1,000 characters), the scores and the time `transform`
+   took. The log and the other files in `~/.mcp-rewriter` are readable only by their owner. `report` and `export-ground-truth` read it later.
 6. **Forward.** The changed result goes to the client, with `_meta["errorshield/recovery"]` saying
    what was done, unless `emit_meta` is off.
 
