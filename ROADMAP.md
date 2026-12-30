@@ -14,7 +14,6 @@ act on, and the proxy is no longer needed.
   default only if it beats deletion by at least 10 percentage points, with no false-rewrite harm.
 - **Labeled real-server cases.** Two people label the collected cases on their own, reach a kappa of at
   least 0.8, and the selector's precision is measured on real data instead of synthetic examples.
-- **Publish to npm**, so installing doesn't need a build from GitHub.
 
 ## Next: wider and more accurate
 

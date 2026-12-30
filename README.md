@@ -1,6 +1,7 @@
 # MCP-ErrorShield
 
 [![CI](https://github.com/jana-han/MCP-ErrorShield/actions/workflows/ci.yml/badge.svg)](https://github.com/jana-han/MCP-ErrorShield/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/mcp-errorshield.svg)](https://www.npmjs.com/package/mcp-errorshield)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 ![Demo: two MCP tool errors before and after ErrorShield](docs/demo.gif)
@@ -47,9 +48,11 @@ The call to `search_repositories` failed. [HOST_ACTION: reauthenticate]         
 You need **Node 20+**.
 
 ```bash
-npm install -g github:jana-han/MCP-ErrorShield   # builds it and adds the `mcp-rewriter` command
+npm install -g mcp-errorshield   # adds the `mcp-rewriter` command
 mcp-rewriter demo
 ```
+
+Or run it once without installing anything: `npx -y mcp-errorshield demo`.
 
 `demo` starts a sample MCP server whose errors are written for a person, sends each one through the
 real proxy in three modes, and prints what your client would receive. It needs no config and leaves
@@ -99,6 +102,14 @@ you already had. Start in `observe` mode: nothing changes yet, ErrorShield only 
     }
   }
 }
+```
+
+**Without a global install**, let `npx` fetch it. This also avoids the `PATH` problem in desktop apps:
+
+```json
+"command": "npx",
+"args": ["-y", "mcp-errorshield", "proxy", "--server-name", "github", "--policy", "observe",
+         "--", "npx", "-y", "@modelcontextprotocol/server-github"]
 ```
 
 **Claude Code:**
@@ -257,9 +268,9 @@ then `$MCP_REWRITER_CONFIG`, then `errorshield.yaml` in the current folder. Ever
 
 ## Troubleshooting
 
-**The client can't find `mcp-rewriter`.** Desktop apps often don't see your shell's `PATH`. Use the
-full path that `which mcp-rewriter` prints, as the `command` and after `--` if you run the demo
-server.
+**The client can't find `mcp-rewriter`.** Desktop apps often don't see your shell's `PATH`. Use
+`npx -y mcp-errorshield …` as shown above, or the full path that `which mcp-rewriter` prints, as the
+`command` and after `--` if you run the demo server.
 
 **The report is empty.** ErrorShield only records failed tool calls (`isError: true`), under the
 `--server-name` you gave it. Check that the client really started the server through

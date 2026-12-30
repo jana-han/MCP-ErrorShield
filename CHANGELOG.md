@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Published to npm** as `mcp-errorshield`. Install with `npm install -g mcp-errorshield`, or
+  run it without installing: `npx -y mcp-errorshield proxy …`. The README shows both.
 - **`npm run bench`** measures what ErrorShield costs: `transform` on its own, and full tool-call
   round trips through the proxy in each mode against a direct connection. Results and method are in
   `docs/benchmarks.md`.
